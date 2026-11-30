@@ -11,6 +11,23 @@ draw figures from it. No data ever leaves your machine.
 
 ---
 
+## Try it online
+
+You do not have to install anything — a live version is running at:
+
+**<https://swei.website/tools/countpal/>**
+
+中文说明：项目已部署在 <https://swei.website/tools/countpal/>，可直接在线使用。
+
+The project is also open-sourced at:
+
+**<https://swei.website/tools/code/charcoalez.html>**
+
+中文说明：项目源码亦公开于 <https://swei.website/tools/code/charcoalez.html>
+（CharcoalEZ 代码归档页，条目为 `CountPal_BulkRNASeq_ToolKit`）。
+
+---
+
 ## Quick start
 
 **Option A — no install at all:** open `index.html` in any modern browser
@@ -52,8 +69,8 @@ outputs. The user guide lives in `help.html`.
 ### Typical workflows
 
 * **GOI heatmap** — TidyPal → QuantPal → EnsemblPal → FilterPal → HeatPal
-* **Sample-specific genes** — TidyPal → QuantPal → DEGPal → (FilterPal) → HeatPal
-* **Clustered expression** — TidyPal → QuantPal → EnsemblPal → ClusterPal
+* **DEG screening** — TidyPal → QuantPal → EnsemblPal → FilterPal → DEGPal
+* **DEG clustering** — DEGPal (exported DEG matrix) → ClusterPal
 
 ---
 
@@ -63,6 +80,7 @@ outputs. The user guide lives in `help.html`.
 countpal/
 ├── index.html                  # hub / entry page
 ├── help.html                   # user guide
+├── README.md                   # this file
 ├── LICENSE                     # MIT
 ├── app_tidypal/                # one folder per tool
 ├── app_quantpal/
