@@ -138,25 +138,6 @@ Bring your own matrix — any CSV/TSV that follows the layout above will work.
 | `mapping_orgdb.tsv`, `mapping_orgdb_mouse.tsv` | EnsemblPal | org.\*eg.db Ensembl → Symbol |
 | `pseudogenes_human.csv`, `pseudogenes_mouse.csv` | FilterPal | Pseudogene reference |
 
-The `r/` scripts inside the legacy folder document how these tables were
-generated from R.
-
----
-
-## Technical notes
-
-* **Zero dependencies, zero build.** Plain HTML + CSS + vanilla JavaScript.
-  The only third-party assets are [jspreadsheet](https://bossanova.uk/jspreadsheet/)
-  and [jSuites](https://jsuites.github.io/jsuites/), vendored under
-  `js/interface/vendor/`.
-* **Fully local.** No analytics, no CDN calls, no network requests. All data
-  processing happens in the browser; downloads are produced client-side.
-* **i18n.** The interface ships Chinese and English; the language switch is in
-  the top bar. Copy is centralised under `js/interface/i18n*.js`.
-* **Tool registration.** Each tool is a standalone page plus its own
-  `js/` and `css/`; the hub reads its card from `js/interface/tools.js`.
-  Architecture notes for each tool live in `app_<tool>/*_ARCHITECTURE.md`.
-
 ---
 
 ## License
