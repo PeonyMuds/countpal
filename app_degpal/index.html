@@ -1,0 +1,264 @@
+<!--
+  CountPal · degpal · standalone 工具页
+  Copyright (c) 2026 WEI Shengnan
+  SPDX-License-Identifier: MIT
+
+--><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="application-version" content="v0.0.1">
+    <meta name="description" content="CountPal · DEGPal: screen differentially variable genes with jackknife resampling — load a TPM matrix, set the support frequency and the resample count, and get a stable DEG list.">
+    <link rel="shortcut icon" href="assets/icons/degpal.svg" alt="Site Icon"/>
+    <title>DEGPal · Differential Gene Screening</title>
+    <link rel="stylesheet" href="../js/interface/vendor/jsuites.css">
+    <link rel="stylesheet" href="../js/interface/vendor/jspreadsheet.min.css">
+    <!-- PalInterface 通用样式 -->
+    <link rel="stylesheet" href="../css/interface/base.css">
+    <link rel="stylesheet" href="../css/interface/settings.css">
+    <link rel="stylesheet" href="../css/interface/tool-page.css">
+    <!-- 本工具专属样式（css/<工具 id>/） -->
+    <link rel="stylesheet" href="css/degpal.css">
+    <script src="../js/interface/i18n.js?v=20261112-3"></script>
+</head>
+<body class="tool-app" data-tool="degpal" data-tool-tab="process">
+
+<div class="app tool-app-shell">
+
+    <!-- ============ 顶部：工具身份栏（与 hub 同一套外壳） ============ -->
+    <header class="tabbar toolbar">
+        <div class="toolbar-tool">
+            <img class="toolbar-tool-logo" src="assets/icons/degpal.svg" alt="">
+            <span class="toolbar-tool-name">DEGPal</span>
+        </div>
+        <span class="toolbar-spacer"></span>
+        <a class="help-icon" id="helpBtn" href="../help.html" target="_blank" rel="noopener"
+           title="User guide" aria-label="User guide">?</a>
+    </header>
+
+    <!-- ============ 主体：左侧步骤栏 + 右侧工作区 ============ -->
+    <div class="tab-body">
+
+        <!-- ---------- 左侧：数据源 + DEG 参数 ---------- -->
+        <div class="tool-sidebar" id="toolSidebar">
+
+            <!-- 数据源（卡片结构与 PalInterface 一致，内容由 PalInterface 读写） -->
+            <aside class="sidebar active" id="panelImport" data-panel="import">
+                <div class="timeline">
+                    <div class="panel timeline-card" id="loadCard" data-card="load" data-applied="false">
+                        <div class="timeline-dot" title="Step 1 · load a matrix"></div>
+                        <div class="ph">Data source</div>
+                        <button class="btn btn-primary btn-block" id="openFileBtn">Open file…</button>
+                        <div class="url-row">
+                            <input type="text" id="sourceUrl" spellcheck="false"
+                                   placeholder="CSV URL, e.g. sample/countpal.csv or https://…">
+                            <button class="btn" id="loadUrlBtn">Load URL</button>
+                        </div>
+                        <div class="drag-row" id="dropZone">Drag a CSV here (or anywhere in this window) to open</div>
+                        <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" hidden>
+                        <span class="hint" id="loadInfo">No data loaded yet</span>
+                    </div>
+
+                    <!-- 统计概览（PalInterface 生成内容） -->
+                    <div class="panel timeline-card" id="statsCard" hidden data-card="stats" data-applied="false" data-stats-card></div>
+                </div>
+            </aside>
+
+            <!-- DEG 参数 -->
+            <aside class="sidebar active" id="panelProcess" data-panel="process">
+                <div class="timeline">
+                    <!-- 可选的低表达过滤：开启后先滤掉几乎不表达的基因，再进 jackknife -->
+                    <div class="panel timeline-card proc" id="filterCard" data-card="filter" data-applied="false">
+                        <div class="timeline-dot" title="Step 2 · low-expression filter"></div>
+                        <div class="ph">Low-expression filter
+                            
+                        </div>
+
+                        <div class="map-species-row">
+                            <label class="chk cp-toggle">
+                                <input type="checkbox" id="degFilterOn"> Enable low-expression filter
+                            </label>
+                        </div>
+
+                        <div class="map-species-row">
+                            <span class="lbl">Min TPM</span>
+                            <input type="number" class="num-in" id="degMinTpm" min="0" step="any" value="1" disabled>
+                        </div>
+
+                        <div class="map-species-row">
+                            <span class="lbl">Min samples</span>
+                            <input type="number" class="num-in" id="degMinSamples" min="1" step="1" value="1" disabled>
+                        </div>
+                    </div>
+
+                    <div class="panel timeline-card proc" id="degCard" data-card="deg" data-applied="false">
+                        <div class="timeline-dot" title="Step 3 · one-vs-rest jackknife"></div>
+                        <div class="ph">Jackknife parameters
+                            
+                        </div>
+
+                        <div class="map-info" id="degInfo">No data loaded</div>
+
+                        <!-- 支持频率：滑杆 + 右侧可点击手输的数字（两个控件同一个值） -->
+                        <div class="map-species-row deg-res-row">
+                            <span class="lbl">Support (%)</span>
+                            <input type="range" id="degPassSlider" class="deg-slider" min="0" max="100" step="1" value="80" disabled>
+                            <input type="text" class="num-in deg-num" id="degPassNum" inputmode="numeric" autocomplete="off" value="80%" disabled>
+                        </div>
+                        <div class="hint" id="degRecHint"></div>
+
+                        <div class="map-species-row">
+                            <span class="lbl">Fold change (log2)</span>
+                            <input type="number" class="num-in" id="degLfc" min="0.1" step="any" value="1">
+                        </div>
+
+                        <div class="map-species-row">
+                            <span class="lbl">Direction</span>
+                            <select id="degMode">
+                                <option value="two.sided" selected>Both directions</option>
+                                <option value="up">Higher in this sample</option>
+                                <option value="down">Lower in this sample</option>
+                            </select>
+                        </div>
+
+                        <div class="map-species-row">
+                            <span class="lbl">Pseudo count (TPM)</span>
+                            <input type="number" class="num-in" id="degPseudo" min="0.01" step="any" value="0.5">
+                        </div>
+
+                        <button class="btn btn-primary btn-block" id="degRunBtn" disabled>Find DEGs</button>
+                        <span class="hint" id="degStatus"></span>
+                    </div>
+
+                    <!-- 统计概览（PalInterface 生成内容；切到 process 页签时显示） -->
+                    <div class="panel timeline-card" id="statsCardProcess" hidden data-card="stats" data-applied="false" data-stats-card></div>
+                </div>
+            </aside>
+
+            <div class="s-foot">CountPal · © 2026 WEI Shengnan</div>
+
+        </div>
+
+        <!-- ---------- 右侧：DEG 名单 ---------- -->
+        <main class="main" id="main">
+            <!--
+                PalInterface 表格区的最小骨架：DEGPal 的右侧主视图是 DEG 名单面板，表格不显示，
+                但 PalInterface 的加载流程会读写这些节点（表头 / 表体 / 分页 / 低表达过滤），
+                少一个就会在载入时报错。整块由 css/degpal.css 隐藏。
+            -->
+            <div class="main-table" id="mainTable" aria-hidden="true">
+                <section class="sheet" id="tableCard" hidden>
+                    <div class="table-wrap" id="tableWrap">
+                        <table id="tbl">
+                            <thead id="thead"></thead>
+                            <tbody id="tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="ctrlbar pagerbar">
+                        <span class="lbl">Per page</span>
+                        <select id="pageSizeSel">
+                            <option value="100" selected>100</option>
+                            <option value="200">200</option>
+                            <option value="500">500</option>
+                            <option value="2000">2000</option>
+                            <option value="0">All</option>
+                        </select>
+                        <button class="btn btn-small" id="prevBtn" disabled>Prev page</button>
+                        <button class="btn btn-small" id="nextBtn" disabled>Next page</button>
+                        <span class="pg-info" id="pageInfoTxt"></span>
+                    </div>
+
+                    <div class="lowrow">
+                        <div class="flex-row">
+                            <label class="chk"><input type="checkbox" id="lowExprToggle"> Hide low-expression rows</label>
+                            <span class="hint" id="lowExprInfo"></span>
+                        </div>
+                        <div class="minrow">
+                            <input type="number" class="num-in" id="lowExprVal" value="0" min="0" step="1" disabled>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="main-deg" id="mainDeg">
+                <div class="deg-head">
+                    <div class="deg-head-text">
+                        <div class="deg-title">DEG list</div>
+                        <div class="deg-sub" id="degSummary">No data loaded.</div>
+                    </div>
+                    <input type="search" id="degFilter" class="deg-filter" spellcheck="false" disabled
+                           placeholder="Filter gene names…">
+                </div>
+
+                <div class="deg-table-wrap" id="degTableWrap" hidden>
+                    <table class="deg-table">
+                        <thead>
+                            <tr>
+                                <th class="deg-c-idx">#</th>
+                                <th class="deg-c-gene">Gene</th>
+                                <th class="deg-c-num">Samples</th>
+                                <th class="deg-c-num">Max |log2FC|</th>
+                                <th class="deg-c-num">log2FC</th>
+                                <th>Top sample</th>
+                                <th class="deg-c-num">Pass %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="degTbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="deg-empty" id="degEmpty">
+                    <div class="empty-box">
+                        <div class="empty-title" id="degEmptyTitle">DEG list</div>
+                        <p id="degEmptyText">Load a TPM matrix (CSV): rows = genes, row names = gene names, columns = samples.</p>
+                        <ul>
+                            <li>[Open file…] upload a local TPM matrix</li>
+                            <li>[Load URL] load a matrix from a server</li>
+                        </ul>
+                        <p class="sub">You can also drag a CSV anywhere into this window to open it.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- ============ 右侧底部操作条 ============ -->
+            <div class="m-bottom-actions" id="mainBottomActions">
+                <!-- 白按钮：原始 DEG 名单（纯文本，一个基因一行） -->
+                <button class="btn" id="degBtnList" type="button" disabled>Download DEG list</button>
+                <!-- 蓝按钮：只保留 DEG 基因的表达矩阵（基因 × 样本） -->
+                <button class="btn" id="degBtnMatrix" type="button" disabled>Download DEG matrix</button>
+                <button class="btn" id="mBtnRestore" type="button" disabled hidden>Restore</button>
+                <button class="btn btn-primary" id="mBtnApply" type="button" disabled hidden>Apply</button>
+            </div>
+        </main>
+
+    </div>
+
+</div>
+
+<!-- ============ PalInterface ============ -->
+<script src="../js/interface/vendor/jsuites.js"></script>
+<script src="../js/interface/vendor/jspreadsheet.min.js"></script>
+<script src="../js/interface/stats-card.js"></script>
+<script src="../js/interface/core.js"></script>
+<script src="../js/interface/filename.js"></script>
+<script src="../js/interface/layout.js"></script>
+<script src="../js/interface/table.js"></script>
+<script src="../js/interface/gene-aliases.js"></script>
+<script src="../js/interface/analysis-core.js"></script>
+<script src="../js/interface/hooks.js"></script>
+<script src="../js/interface/loader.js"></script>
+<script src="../js/interface/main.js"></script>
+<script src="../js/interface/i18n-common.js"></script>
+<script src="../js/interface/i18n-pal-interface.js"></script>
+<script src="js/i18n.js"></script>
+<script src="../js/interface/lang-default.js?v=20261112-3"></script>
+<script src="../js/interface/settings.js"></script>
+<script src="../js/interface/tools.js"></script>
+<script src="../js/interface/tool-theme.js"></script>
+<script src="../js/interface/tool-page.js"></script>
+<!-- ============ 本工具专属脚本 ============ -->
+<script src="js/jackknife.js"></script>
+<script src="js/degpal.js"></script>
+</body>
+</html>

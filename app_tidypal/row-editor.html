@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit row text · CountPal</title>
+    <link rel="stylesheet" href="../css/interface/base.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 16px;
+            background: #f8f9fb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: #1a2233;
+        }
+        .row-editor-panel { max-width: 980px; margin: 0 auto; }
+        .row-editor-title { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+        .row-editor-subtitle { font-size: 13px; color: #64748b; margin: 0 0 14px; line-height: 1.6; }
+        .row-editor-row { margin-bottom: 12px; }
+        .row-editor-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+        .row-editor-textarea {
+            width: 100%; min-height: 72px; padding: 10px 12px;
+            border: 1px solid #cbd5e1; border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px; line-height: 1.6; resize: vertical; box-sizing: border-box;
+            background: #fff; color: #1a2233;
+        }
+        .row-editor-textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+        .row-editor-preview {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            padding: 12px; background: #fff; border: 1px solid #cbd5e1;
+            border-radius: 8px; min-height: 56px;
+        }
+        .row-editor-cell {
+            padding: 5px 10px; background: #f1f5f9; border: 1px solid #e2e8f0;
+            border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px; color: #1a2233; max-width: 300px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+        }
+        .row-editor-cell-empty { color: #b91c1c; font-style: italic; background: #fef2f2; border-color: #fecaca; }
+        .row-editor-cell-col {
+            display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 10px; color: #94a3b8; margin-bottom: 2px;
+        }
+        .row-editor-cell-extra { border-color: #fdba74; background: #fff7ed; }
+        .row-editor-status { font-size: 13px; color: #64748b; padding: 8px 0 0; min-height: 22px; }
+        .row-editor-hint {
+            font-size: 12px; color: #b45309; background: #fffbeb;
+            border: 1px solid #fde68a; border-radius: 6px;
+            padding: 6px 10px; margin-top: 8px; line-height: 1.6;
+        }
+        .row-editor-hint:empty { display: none; }
+        .row-editor-actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+        .row-editor-spacer { flex: 1; }
+        .row-editor-note { font-size: 12px; color: #94a3b8; margin-top: 12px; line-height: 1.6; }
+        .row-editor-note code { background: #eef2f7; border-radius: 4px; padding: 0 4px; }
+    </style>
+</head>
+<body>
+    <div class="row-editor-panel">
+        <h1 class="row-editor-title">Edit row text</h1>
+        <p class="row-editor-subtitle">
+            This is the original record taken straight from the source document, shown as CSV.
+            Type a comma to split a field in two, delete a comma to merge two fields.
+            To keep a comma inside a field, wrap that field in double quotes.
+        </p>
+
+        <div class="row-editor-row">
+            <label class="row-editor-label">Row <span id="lineNo">—</span> · original record (CSV)</label>
+            <textarea id="rawTextarea" class="row-editor-textarea" spellcheck="false"></textarea>
+            <div id="hintLine" class="row-editor-hint"></div>
+        </div>
+
+        <div class="row-editor-row">
+            <label class="row-editor-label">Parsed fields (updated live)</label>
+            <div id="previewContainer" class="row-editor-preview"></div>
+        </div>
+
+        <div id="statusLine" class="row-editor-status"></div>
+
+        <div class="row-editor-actions">
+            <button id="applyBtn" class="btn btn-sm btn-primary" type="button">Apply</button>
+            <button id="cancelBtn" class="btn btn-sm btn-outline" type="button">Cancel</button>
+            <span class="row-editor-spacer"></span>
+            <span class="row-editor-note">Esc closes · Ctrl+Enter applies</span>
+        </div>
+
+        <div class="row-editor-note">
+            Quote rules: <code>"a,b"</code> is one field containing a comma, <code>"say ""hi"""</code> is one field
+            containing a literal quote. An empty field is written as two consecutive commas.
+            After you apply, the record is re-parsed, written back into the source document and the
+            affected table row is rebuilt and re-aligned with the table columns.
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        const rawTextarea = document.getElementById('rawTextarea');
+        const previewContainer = document.getElementById('previewContainer');
+        const lineNoEl = document.getElementById('lineNo');
+        const statusLine = document.getElementById('statusLine');
+        const hintLine = document.getElementById('hintLine');
+        const applyBtn = document.getElementById('applyBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        let currentRowIndex = null;
+        let currentGlobalIndex = null;
+        let headers = [];
+        let rawCols = [];        // 每个原始字段：{ name, tableCol, tableName }
+        let parentOrigin = '*';
+        try {
+            const ref = new URL(document.referrer);
+            if (ref.protocol === 'http:' || ref.protocol === 'https:') parentOrigin = ref.origin;
+        } catch (_) {}
+
+        function postToParent(data) {
+            if (window.opener && !window.opener.closed) window.opener.postMessage(data, parentOrigin);
+        }
+
+        /* ---------- CSV helpers ---------- */
+
+        // cells -> CSV text (quote only when needed, so the round trip is lossless)
+        function csvEscape(value) {
+            const s = value == null ? '' : String(value);
+            if (/[",\r\n]/.test(s) || s !== s.trim()) return '"' + s.replace(/"/g, '""') + '"';
+            return s;
+        }
+        function cellsToCsv(cells) {
+            return (cells || []).map(csvEscape).join(',');
+        }
+
+        // CSV text -> records; every field keeps track of whether it was quoted
+        function parseCsv(text) {
+            const records = [[]];
+            let cur = '';
+            let quoted = false;
+            let inQuotes = false;
+            let i = 0;
+
+            function pushField() {
+                const rec = records[records.length - 1];
+                rec.push({ value: cur, quoted: quoted });
+                cur = '';
+                quoted = false;
+            }
+            function endRecord() {
+                pushField();
+                records.push([]);
+            }
+
+            while (i < text.length) {
+                const ch = text[i];
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (text[i + 1] === '"') { cur += '"'; i += 2; continue; }
+                        inQuotes = false; i++; continue;
+                    }
+                    cur += ch; i++; continue;
+                }
+                if (ch === '"' && cur === '' && !quoted) { inQuotes = true; quoted = true; i++; continue; }
+                if (ch === ',') { pushField(); i++; continue; }
+                if (ch === '\r') {
+                    if (text[i + 1] === '\n') { i += 2; endRecord(); continue; }
+                    i++; endRecord(); continue;
+                }
+                if (ch === '\n') { i++; endRecord(); continue; }
+                cur += ch; i++;
+            }
+            if (cur !== '' || quoted || records[records.length - 1].length > 0 || text.length === 0) pushField();
+
+            // trailing newlines must not create extra empty records
+            while (records.length > 1) {
+                const last = records[records.length - 1];
+                if (last.length === 0 || (last.length === 1 && last[0].value === '' && !last[0].quoted)) records.pop();
+                else break;
+            }
+            return records;
+        }
+
+        // first record only: this editor always edits a single row
+        function parseRow(text) {
+            const records = parseCsv(text);
+            return {
+                fields: records[0] || [],
+                recordCount: records.length
+            };
+        }
+
+        // merge pasted lines into one row (newlines outside quotes become commas)
+        function mergeLines(text) {
+            let out = '';
+            let inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (text[i + 1] === '"') { out += '""'; i++; continue; }
+                        inQuotes = false; out += ch; continue;
+                    }
+                    out += ch; continue;
+                }
+                if (ch === '"') { inQuotes = true; out += ch; continue; }
+                if (ch === '\n') { out += ','; continue; }
+                out += ch;
+            }
+            return out;
+        }
+
+        /* ---------- rendering ---------- */
+
+        function currentFields() {
+            return parseRow(rawTextarea.value).fields;
+        }
+
+        function setHint(text) {
+            hintLine.textContent = text || '';
+        }
+
+        let pasteNote = '';
+
+        function renderPreview() {
+            const parsed = parseRow(rawTextarea.value);
+            const fields = parsed.fields;
+            const docCols = rawCols.length;
+
+            previewContainer.innerHTML = '';
+            fields.forEach((field, idx) => {
+                const meta = rawCols[idx] || null;
+                const isEmpty = field.value === '';
+                const mapped = meta && meta.tableCol >= 0;
+                const div = document.createElement('div');
+                div.className = 'row-editor-cell' + (isEmpty ? ' row-editor-cell-empty' : '') +
+                    (meta && !mapped ? ' row-editor-cell-extra' : '');
+                const colName = meta ? String(meta.name || '').trim() : '';
+                if (colName) {
+                    const col = document.createElement('span');
+                    col.className = 'row-editor-cell-col';
+                    col.textContent = colName;
+                    div.appendChild(col);
+                }
+                if (meta && mapped) {
+                    const col = document.createElement('span');
+                    col.className = 'row-editor-cell-col';
+                    col.textContent = '→ ' + String(meta.tableName || '').trim();
+                    div.appendChild(col);
+                } else if (meta) {
+                    const col = document.createElement('span');
+                    col.className = 'row-editor-cell-col';
+                    col.textContent = '(not in table)';
+                    div.appendChild(col);
+                }
+                div.appendChild(document.createTextNode(isEmpty ? '(empty)' : field.value));
+                previewContainer.appendChild(div);
+            });
+
+            const messages = [];
+            if (parsed.recordCount > 1) {
+                messages.push('The text contains ' + parsed.recordCount + ' lines. Only the first line is used as this row.');
+            }
+            if (docCols && fields.length !== docCols) {
+                messages.push('This record has ' + fields.length + ' fields but the source document has ' + docCols +
+                    ' columns. On apply the row is re-parsed and re-aligned to the table columns.');
+            }
+            const loose = fields.some(f => !f.quoted && f.value !== '' && f.value !== f.value.trim());
+            if (loose) {
+                messages.push('Some fields have leading or trailing spaces. They are kept exactly as typed.');
+            }
+            if (pasteNote) messages.push(pasteNote);
+            setHint(messages.join(' '));
+
+            statusLine.textContent = fields.length + ' field(s) · ' + rawTextarea.value.length + ' characters';
+        }
+
+        function setRow(index) {
+            lineNoEl.textContent = index == null ? '—' : String(index + 1);
+        }
+
+        /* ---------- events ---------- */
+
+        rawTextarea.addEventListener('input', function() {
+            pasteNote = '';
+            renderPreview();
+        });
+
+        rawTextarea.addEventListener('paste', function(e) {
+            e.preventDefault();
+            let text = (e.clipboardData || window.clipboardData).getData('text');
+            if (!text) return;
+            text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            text = text.replace(/\n+$/, '');
+
+            const notes = [];
+            if (text.indexOf(',') === -1 && text.indexOf('\t') !== -1) {
+                text = text.replace(/\t/g, ',');
+                notes.push('The pasted text had no comma, so its tabs were converted to commas.');
+            }
+            const lineCount = (text.match(/\n/g) || []).length;
+            text = mergeLines(text);
+            if (lineCount > 0) notes.push(lineCount + ' pasted line(s) were merged into one row.');
+
+            const start = rawTextarea.selectionStart;
+            const end = rawTextarea.selectionEnd;
+            rawTextarea.value = rawTextarea.value.substring(0, start) + text + rawTextarea.value.substring(end);
+            rawTextarea.selectionStart = rawTextarea.selectionEnd = start + text.length;
+            pasteNote = notes.join(' ');
+            renderPreview();
+        });
+
+        applyBtn.addEventListener('click', function() {
+            if (currentRowIndex == null && currentGlobalIndex == null) {
+                statusLine.textContent = 'No row is loaded; apply is unavailable.';
+                return;
+            }
+            const cells = currentFields().map(f => f.value);
+            postToParent({
+                type: 'row-editor-apply',
+                rowIndex: currentRowIndex,
+                globalIndex: currentGlobalIndex,
+                rawText: rawTextarea.value,   // 编辑后的原始记录（CSV 形式）→ 父页面重新 parse 并重新对齐
+                cells
+            });
+            statusLine.textContent = 'Applied ' + cells.length + ' fields. The row was re-parsed and re-aligned.';
+        });
+
+        cancelBtn.addEventListener('click', function() {
+            postToParent({ type: 'row-editor-cancel', rowIndex: currentRowIndex, globalIndex: currentGlobalIndex });
+            window.close();
+        });
+
+        rawTextarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                cancelBtn.click();
+                return;
+            }
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                applyBtn.click();
+            }
+        });
+
+        window.addEventListener('message', function(ev) {
+            if (!window.opener || ev.source !== window.opener) return;
+            if (parentOrigin !== '*' && ev.origin !== parentOrigin) return;
+            const data = ev.data;
+            if (!data || data.type !== 'row-editor-init') return;
+            currentRowIndex = Number.isInteger(data.rowIndex) ? data.rowIndex : null;
+            currentGlobalIndex = Number.isInteger(data.globalIndex) ? data.globalIndex : null;
+            headers = Array.isArray(data.headers) ? data.headers.map(h => String(h == null ? '' : h)) : [];
+            rawCols = Array.isArray(data.rawCols) ? data.rawCols : [];
+            setRow(currentGlobalIndex == null ? currentRowIndex : currentGlobalIndex);
+            // 编辑对象 = 原始文档里这一行的原文（CSV 形式）；没有原文时退回当前行内容
+            rawTextarea.value = (typeof data.rawText === 'string')
+                ? data.rawText
+                : cellsToCsv(Array.isArray(data.cells) ? data.cells : []);
+            renderPreview();
+            rawTextarea.focus();
+            const end = rawTextarea.value.length;
+            rawTextarea.selectionStart = rawTextarea.selectionEnd = end;
+        });
+
+        window.addEventListener('beforeunload', function() {
+            postToParent({ type: 'row-editor-closed', rowIndex: currentRowIndex, globalIndex: currentGlobalIndex });
+        });
+
+        postToParent({ type: 'row-editor-ready', rowIndex: currentRowIndex, globalIndex: currentGlobalIndex });
+        if (!window.opener) {
+            statusLine.textContent = 'No original table window found; changes cannot be applied.';
+        }
+    })();
+    </script>
+</body>
+</html>

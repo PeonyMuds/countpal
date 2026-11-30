@@ -1,0 +1,163 @@
+<!--
+  CountPal · vennpal · standalone 工具页
+  Copyright (c) 2026 WEI Shengnan
+  SPDX-License-Identifier: MIT
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="application-version" content="v0.3.0">
+    <meta name="description" content="CountPal · VennPal: draw area-proportional Venn diagrams from set counts, or element-level Venn diagrams whose smooth convex outlines wrap every listed element. Exports SVG.">
+    <link rel="shortcut icon" href="assets/icons/vennpal.svg" alt="Site Icon"/>
+    <title>VennPal · Venn Diagrams</title>
+    <!-- PalInterface 通用样式 -->
+    <link rel="stylesheet" href="../css/interface/base.css">
+    <link rel="stylesheet" href="../css/interface/settings.css">
+    <link rel="stylesheet" href="../css/interface/tool-page.css">
+    <!-- 本工具专属样式（css/<工具 id>/） -->
+    <link rel="stylesheet" href="css/vennpal.css">
+    <script src="../js/interface/i18n.js?v=20261112-3"></script>
+</head>
+<body class="tool-app" data-tool="vennpal" data-tool-tab="plot" data-lang="en">
+
+<div class="app tool-app-shell">
+
+    <!-- ============ 顶部：工具身份栏 ============ -->
+    <header class="tabbar toolbar">
+        <div class="toolbar-tool">
+            <img class="toolbar-tool-logo" src="assets/icons/vennpal.svg" alt="">
+            <span class="toolbar-tool-name">VennPal</span>
+        </div>
+        <div class="toolbar-spacer"></div>
+        <a class="help-icon" href="../help.html" target="_blank" rel="noopener" title="User guide" aria-label="User guide">?</a>
+    </header>
+
+    <div class="tab-body">
+
+        <!-- ============ 左侧：设置卡片 ============ -->
+        <div class="tool-sidebar" id="toolSidebar">
+            <aside class="sidebar active" id="panelImport" data-panel="import">
+                <div class="timeline">
+
+                    <div class="panel timeline-card" data-card="mode" data-card-state="active">
+                        <div class="timeline-dot" title="Sets"></div>
+                        <div class="ph">Sets</div>
+                        <div class="venn-modes">
+                            <span class="lbl">Show as</span>
+                            <label class="chk"><input type="radio" name="vennMode" id="modeCounts" checked> Counts</label>
+                            <label class="chk"><input type="radio" name="vennMode" id="modeElements"> Elements</label>
+                        </div>
+                        <div class="flex-row">
+                            <label class="lbl" for="setCountSel">Number of sets</label>
+                            <select id="setCountSel">
+                                <option value="2">2</option>
+                                <option value="3" selected>3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                            </select>
+                        </div>
+                        <div id="setList"></div>
+                        <span class="hint" id="setHint">Counts mode: up to 6 sets. Elements mode: up to 3 sets.</span>
+                    </div>
+
+                    <div class="panel timeline-card" id="shapeCard" data-card="shape" data-card-state="active">
+                        <div class="timeline-dot" title="Outline"></div>
+                        <div class="ph">Outline shape</div>
+                        <div class="flex-row" id="ellipRow">
+                            <label class="lbl" for="ellipRange">Ellipticity</label>
+                            <input type="range" id="ellipRange" min="1" max="1.8" step="0.05" value="1.35">
+                            <span class="lbl mono" id="ellipVal">1.35</span>
+                        </div>
+                        <div class="flex-row">
+                            <label class="lbl" for="cornerP">Roundness</label>
+                            <input type="range" id="cornerP" min="1.4" max="4" step="0.1" value="2">
+                            <span class="lbl mono" id="cornerPVal">2.0</span>
+                        </div>
+                        <div class="flex-row" id="padRow">
+                            <label class="lbl" for="padRange">Padding</label>
+                            <input type="range" id="padRange" min="2" max="40" step="1" value="14">
+                            <span class="lbl mono" id="padVal">14 px</span>
+                        </div>
+                        <div class="flex-row" id="gapRow">
+                            <label class="lbl" for="gapRange">Label gap</label>
+                            <input type="range" id="gapRange" min="0" max="30" step="1" value="8">
+                            <span class="lbl mono" id="gapVal">8 px</span>
+                        </div>
+                                            </div>
+
+                    <div class="panel timeline-card" data-card="display" data-card-state="active">
+                        <div class="timeline-dot" title="Display"></div>
+                        <div class="ph">Display</div>
+                        <label class="chk"><input type="checkbox" id="showLabels" checked> Set labels</label>
+                        <label class="chk"><input type="checkbox" id="showHalo" checked> Label background</label>
+                        <label class="chk"><input type="checkbox" id="italicNames"> Italic element names</label>
+                        <div class="flex-row">
+                            <label class="lbl" for="fillRange">Fill opacity</label>
+                            <input type="range" id="fillRange" min="0.1" max="0.8" step="0.05" value="0.3">
+                            <span class="lbl mono" id="fillVal">0.30</span>
+                        </div>
+                        <div class="flex-row">
+                            <label class="lbl" for="fontRange">Font size</label>
+                            <input type="range" id="fontRange" min="9" max="22" step="1" value="13">
+                            <span class="lbl mono" id="fontVal">13 px</span>
+                        </div>
+                    </div>
+
+                    <div class="panel timeline-card" id="vennStats" data-card="summary" data-card-state="inactive" data-stats-card></div>
+
+                </div>
+            </aside>
+            <footer class="s-foot">CountPal · © 2026 WEI Shengnan</footer>
+        </div>
+
+        <!-- ============ 右侧：画布 ============ -->
+        <main class="main" id="main">
+            <div class="main-canvas venn-canvas" id="mainCanvas">
+                <section class="canvas-wrap venn-stage" id="vennStage" aria-label="Venn diagram">
+                    <div class="venn-head">
+                        <div class="venn-legend" id="vennLegend"></div>
+                        <div class="venn-head-info" id="vennInfo"></div>
+                    </div>
+                    <div class="venn-plot" id="vennPlot"></div>
+                </section>
+                <div class="empty-tip" id="emptyTip">
+                    <div class="empty-box">
+                        <div class="empty-title">VennPal</div>
+                        <p>List the elements of each set at left — the diagram builds itself.</p>
+                        <p class="sub">One per line, CSV, semicolons or c("A","B") all work.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="m-bottom-actions" id="mainBottomActions">
+                <button class="btn" id="mBtnRestore" type="button">Reset</button>
+                <button class="btn" id="mBtnCsv" type="button" disabled>Download SVG</button>
+            </div>
+            <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+        </main>
+
+    </div>
+</div>
+
+<!-- PalInterface 运行时（词典 / 语言 / 设置 / 统计卡 / 导出命名） -->
+<script src="../js/interface/i18n-common.js"></script>
+<script src="../js/interface/i18n-pal-interface.js"></script>
+<script src="../js/interface/lang-default.js?v=20261112-3"></script>
+<script src="../js/interface/settings.js"></script>
+<script src="../js/interface/stats-card.js"></script>
+<script src="../js/interface/filename.js"></script>
+<script src="../js/interface/toast.js"></script>
+<!-- 工具注册表 + 主题色（PalInterface：body[data-tool] 的主色来源） -->
+<script src="../js/interface/tools.js"></script>
+<script src="../js/interface/tool-theme.js"></script>
+<!-- VennPal 专属：几何 → 布局 → 计数 → 渲染 → 装配 -->
+<script src="js/geometry.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/counts.js"></script>
+<script src="js/render.js"></script>
+<script src="js/elements.js"></script>
+<script src="js/vennpal.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+/* ============================================================================
+ *  quantpal.css —— QuantPal（数值转换）专属样式
+ * ----------------------------------------------------------------------------
+ *  主题色由 scripts/build_tools.py 写入下方 AUTO 标记区；
+ *  这里只放「只有 QuantPal 才用得到」的局部微调。
+ * ========================================================================== */
+
+/* 换算卡片是本工具的核心，突出它 */
+body[data-tool="quantpal"] #normCard .ph,
+body[data-tool="quantpal"] #mapCard .ph {
+    color: var(--cp-accent);
+}
+
+/* 当前生效的换算方式用强调色标出来 */
+body[data-tool="quantpal"] #normCard .chk:has(input[type="radio"]:checked) {
+    color: var(--cp-accent);
+    font-weight: 600;
+}
+
+/* 低表达过滤直接属于 Conversion 卡片，不再显示成嵌套的白色子卡片 */
+body[data-tool="quantpal"] #normCard .lowrow {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+
+/* 基因长度列的可选状态 */
+body[data-tool="quantpal"] #mapCard .drag-row {
+    border-radius: 8px;
+}
+
+/* 主题色不在本文件覆盖：由 PalInterface（tool-theme.js）从 CP_TOOLS 注册表注入，
+   与工具图标、hub 卡片及 Preferences 使用同一品牌色。 */
+
+/* 自动判定不出来、用户也没选、而该字段又是换算必需的：
+   行尾放一个橙色三角形惊叹号，说明文字放进 data-tt 悬浮提示，不占卡片里的一行。
+   标记本身的样式在 PalInterface 的 css/interface/base.css 的 .warn-mark（QuantPal 与 EnsemblPal 共用）。 */
+
+/* ---------------------------------------------------------------------
+ * 右侧对齐：两张卡片里的字段行用固定三列（label / 下拉 / 警告），
+ * 下拉左右边缘完全一致，警告图标出现或隐藏都不会挤动下拉。
+ * 其它 tab 的 label + 下拉行则让下拉撑满剩余宽度，右边缘同样齐平。
+ * ------------------------------------------------------------------ */
+body[data-tool="quantpal"] .map-species-row {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) 16px;
+    align-items: center;
+    column-gap: 8px;
+    flex-wrap: nowrap;
+}
+body[data-tool="quantpal"] .map-species-row > .lbl {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body[data-tool="quantpal"] .map-species-row > select {
+    width: 100%;
+    min-width: 0;
+}
+body[data-tool="quantpal"] .map-species-row > .warn-mark { justify-self: center; }
+body[data-tool="quantpal"] .flex-row > select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+@media (max-width: 1100px) {
+    body[data-tool="quantpal"] .map-species-row { grid-template-columns: 92px minmax(0, 1fr) 16px; }
+}

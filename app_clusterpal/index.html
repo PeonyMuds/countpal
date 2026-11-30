@@ -1,0 +1,159 @@
+<!--
+  CountPal · clusterpal · standalone 工具页
+  Copyright (c) 2026 WEI Shengnan
+  SPDX-License-Identifier: MIT
+
+--><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="application-version" content="v0.0.1">
+    <meta name="description" content="CountPal · ClusterPal: browser-only hierarchical clustering with aligned heatmaps, configurable distance and linkage methods, tree cutting, PNG export, and clustered matrix / cluster membership CSV export.">
+    <link rel="shortcut icon" href="assets/icons/clusterpal.svg" alt="Site Icon"/>
+    <title>ClusterPal · Hierarchical Clustering</title>
+    <link rel="stylesheet" href="../js/interface/vendor/jsuites.css">
+    <link rel="stylesheet" href="../js/interface/vendor/jspreadsheet.min.css">
+    <!-- PalInterface 通用样式 -->
+    <link rel="stylesheet" href="../css/interface/base.css">
+    <link rel="stylesheet" href="../css/interface/settings.css">
+    <link rel="stylesheet" href="../css/interface/tool-page.css">
+    <!-- 本工具专属样式（css/<工具 id>/） -->
+    <link rel="stylesheet" href="css/clusterpal.css">
+    <script src="../js/interface/i18n.js?v=20261112-3"></script>
+</head>
+<body class="tool-app" data-tool="clusterpal" data-tool-tab="plot" data-lang="en">
+<div class="app tool-app-shell">
+<header class="tabbar toolbar">
+    <div class="toolbar-tool"><img class="toolbar-tool-logo" src="assets/icons/clusterpal.svg" alt=""><span class="toolbar-tool-name">ClusterPal</span></div>
+    <div class="toolbar-spacer"></div>
+    <a class="help-icon" href="../help.html" target="_blank" rel="noopener" title="User guide" aria-label="User guide">?</a>
+</header>
+
+<div class="tab-body">
+<div class="tool-sidebar" id="toolSidebar">
+    <p class="tool-intro">Browser-only hierarchical clustering with aligned heatmaps</p>
+    <aside class="sidebar active" id="panelImport" data-panel="import">
+        <div class="timeline">
+            <div class="panel timeline-card" data-card="load" data-applied="false">
+                <div class="timeline-dot" title="Step 1"></div>
+                <div class="ph">Data source</div>
+                <button class="btn btn-primary btn-block" id="openFileBtn">Open file…</button>
+                <div class="url-row"><input type="text" id="sourceUrl" placeholder="CSV URL, e.g. sample/countpal.csv or https://…" spellcheck="false"><button class="btn" id="loadUrlBtn">Load URL</button></div>
+                <div class="drag-row drop-zone" id="dropZone">Drag a CSV here (or anywhere in this window) to open</div>
+                <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" hidden>
+                <span class="hint" id="loadInfo">No data loaded yet</span>
+            </div>
+            <div class="panel timeline-card" id="statsCard" hidden data-card="stats" data-applied="false" data-stats-card></div>
+        </div>
+    </aside>
+
+    <aside class="sidebar" id="panelPlot" data-panel="plot">
+        <div class="timeline">
+            <div class="panel timeline-card" data-card="matrix" data-card-state="active">
+                <div class="timeline-dot" title="Matrix"></div>
+                <div class="ph">Matrix</div>
+                <div class="cp-summary"><strong>Selected numeric matrix</strong><div id="cpMatrixInfo" style="white-space:pre-line">No matrix loaded.</div></div>
+                <div class="flex-row"><label class="lbl" for="cpTransform">Clustering values</label><select id="cpTransform"><option value="log2" selected>log2(x + 1)</option><option value="none">Original numeric values</option></select></div>
+                <div class="flex-row"><label class="lbl" for="cpRowLimit">Variable rows</label><select id="cpRowLimit"><option value="0">All rows (≤ 2,000)</option><option value="250">Top 250</option><option value="500">Top 500</option><option value="1000" selected>Top 1,000</option><option value="1500">Top 1,500</option><option value="2000">Top 2,000</option></select></div>
+            </div>
+
+            <div class="panel timeline-card" data-card="clustering" data-card-state="active">
+                <div class="timeline-dot" title="Clustering"></div>
+                <div class="ph">Hierarchical clustering</div>
+                <label class="chk"><input type="checkbox" id="cpRowCluster" checked> Cluster rows</label>
+                <div class="cp-two-col"><select id="cpRowMethod" aria-label="Row distance"><option value="pearson" selected>1 − Pearson</option><option value="euclidean">Euclidean</option><option value="manhattan">Manhattan</option><option value="cosine">Cosine</option></select><select id="cpRowLinkage" aria-label="Row linkage"><option value="average" selected>Average</option><option value="complete">Complete</option><option value="single">Single</option></select></div>
+                <label class="chk"><input type="checkbox" id="cpColCluster" checked> Cluster columns</label>
+                <div class="cp-two-col"><select id="cpColMethod" aria-label="Column distance"><option value="pearson" selected>1 − Pearson</option><option value="euclidean">Euclidean</option><option value="manhattan">Manhattan</option><option value="cosine">Cosine</option></select><select id="cpColLinkage" aria-label="Column linkage"><option value="average" selected>Average</option><option value="complete">Complete</option><option value="single">Single</option></select></div>
+                <button class="btn btn-primary btn-block mt-12" id="cpRun" type="button" disabled>Run clustering</button>
+                <div class="status" id="cpStatus" role="status" aria-live="polite"></div>
+                <div class="cp-timing" id="cpTiming"></div>
+            </div>
+
+            <div class="panel timeline-card" data-card="cut" data-card-state="inactive">
+                <div class="timeline-dot" title="Cut tree"></div>
+                <div class="ph">Cut tree</div>
+                <div class="cp-cut-grid">
+                    <label class="lbl cp-cut-field" for="cpRowK">Row k<input class="num-in" type="number" id="cpRowK" min="1" step="1" placeholder="off"></label>
+                    <label class="lbl cp-cut-field" for="cpColK">Column k<input class="num-in" type="number" id="cpColK" min="1" step="1" placeholder="off"></label>
+                </div>
+                <p class="field-note">k ≥ 2 adds cluster color strips and enables membership export. Labels are stable 1-based integers.</p>
+            </div>
+
+            <div class="panel timeline-card" data-card="display" data-card-state="active">
+                <div class="timeline-dot" title="Display"></div>
+                <div class="ph">Heatmap display</div>
+                <label class="chk"><input type="checkbox" id="cpZscore" checked> Row Z-score for display</label>
+                <div class="cp-two-col"><label class="lbl" for="cpDomainLow">Color minimum<input class="num-in" type="number" id="cpDomainLow" value="-2" step="0.5"></label><label class="lbl" for="cpDomainHigh">Color maximum<input class="num-in" type="number" id="cpDomainHigh" value="2" step="0.5"></label></div>
+                <div class="flex-row"><label class="lbl" for="cpColorLow">Low</label><input type="color" id="cpColorLow" value="#2563eb"><label class="lbl" for="cpColorMid">Middle</label><input type="color" id="cpColorMid" value="#ffffff"><label class="lbl" for="cpColorHigh">High</label><input type="color" id="cpColorHigh" value="#dc2626"></div>
+                <div class="flex-row"><label class="lbl" for="cpCellW">Cell width</label><input type="range" id="cpCellW" min="8" max="40" step="1" value="18"><span class="lbl mono" id="cpCellWVal">18 px</span></div>
+                <div class="flex-row"><label class="lbl" for="cpCellH">Cell height</label><input type="range" id="cpCellH" min="0" max="24" step="1" value="0"><span class="lbl mono" id="cpCellHVal">Auto</span></div>
+                <div class="flex-row"><label class="lbl" for="cpHeightScale">Dendrogram height</label><select id="cpHeightScale"><option value="linear" selected>Linear</option><option value="sqrt">Square root</option></select></div>
+                <div class="cp-check-grid"><label class="chk"><input type="checkbox" id="cpRowDendro" checked> Row tree</label><label class="chk"><input type="checkbox" id="cpColDendro" checked> Column tree</label><label class="chk"><input type="checkbox" id="cpRowLabels" checked> Row labels</label><label class="chk"><input type="checkbox" id="cpColLabels" checked> Column labels</label></div>
+                <p class="field-note">Wheel to zoom, drag to pan, double-click to fit.</p>
+            </div>
+
+        </div>
+    </aside>
+    <footer class="s-foot">CountPal · © 2026 WEI Shengnan</footer>
+</div>
+
+<main class="main" id="main">
+    <div class="main-edit" id="mainEdit" hidden><div class="empty" id="editEmpty"><h3>ClusterPal data source</h3><p>Choose a local CSV or URL at left. Loading automatically returns to the clustering view.</p></div></div>
+    <div class="main-table" id="mainTable">
+        <section class="sheet" id="tableCard" hidden><div class="table-wrap" id="tableWrap"><table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
+        <div class="ctrlbar pagerbar"><span class="lbl">Per page</span><select id="pageSizeSel"><option value="100" selected>100</option><option value="200">200</option><option value="500">500</option><option value="2000">2000</option><option value="0">All</option></select><button class="btn btn-small" id="prevBtn" disabled>Prev page</button><button class="btn btn-small" id="nextBtn" disabled>Next page</button><span class="pg-info" id="pageInfoTxt"></span></div>
+        <div class="empty-tip" id="emptyTip"><div class="empty-box"><div class="empty-title">CountPal · Data table area</div><p>No data loaded. Choose a local CSV or enter a URL in Data source.</p><p class="sub">You can also drag a CSV anywhere into this window.</p></div></div>
+        <div hidden><label class="chk"><input type="checkbox" id="lowExprToggle"> Hide low-expression rows ≤</label><input type="number" class="num-in" id="lowExprVal" min="0" value="0"><span id="lowExprInfo"></span></div>
+    </div>
+
+    <div class="main-canvas" id="mainCanvas" hidden>
+        <div hidden aria-hidden="true"><canvas id="heatmapCanvas"></canvas><span id="hmInfo"></span></div>
+        <section class="canvas-wrap cluster-stage" id="canvasWrap" aria-label="Clustering result">
+            <canvas id="clusterCanvas"></canvas>
+            <div class="cluster-canvas-tools"><button class="btn btn-small" id="cpFit" type="button">Fit</button><button class="btn btn-small" id="cpZoomOut" type="button" aria-label="Zoom out">−</button><button class="btn btn-small" id="cpZoomIn" type="button" aria-label="Zoom in">+</button></div>
+            <div class="cluster-canvas-hint">Wheel: zoom · Drag: pan · Double-click: fit</div>
+            <div class="cluster-empty" id="cpEmpty"><h2>No matrix loaded</h2><p>Open a CSV at left. ClusterPal will select numeric columns and build an aligned heatmap here.</p><p>All computation stays in this browser.</p></div>
+            <div class="cluster-busy" id="cpBusy" hidden><div class="cluster-busy-card"><h3 id="cpBusyTitle">Computing clusters…</h3><div class="cp-progress"><div id="cpProgressFill"></div></div><div id="cpProgressText">Preparing…</div><button class="btn btn-small mt-12" id="cpCancel" type="button">Cancel</button></div></div>
+        </section>
+    </div>
+    <div class="m-bottom-actions" id="mainBottomActions">
+        <span class="edit-pager" id="editPager" hidden><button class="btn btn-menu" id="edPagerPrev" type="button">‹</button><span class="edit-pager-info" id="edPagerInfo"></span><button class="btn btn-menu" id="edPagerNext" type="button">›</button><select id="edPagerSize"><option value="100">100 rows/page</option><option value="200" selected>200 rows/page</option><option value="500">500 rows/page</option><option value="1000">1000 rows/page</option></select></span>
+        <button class="btn" id="mBtnRestore" type="button" disabled>Restore</button>
+        <button class="btn btn-primary" id="cpDownloadPng" type="button" disabled>Download PNG</button>
+        <button class="btn" id="cpDownloadCsv" type="button" disabled>Clustered matrix CSV</button>
+        <button class="btn" id="cpDownloadClusters" type="button" disabled>Cluster membership CSV</button>
+        <button class="btn btn-primary" id="mBtnApply" type="button" disabled>Apply</button>
+    </div>
+    <div class="load-progress" id="loadProgress" hidden role="status" aria-live="polite"><div class="lp-card"><div class="lp-title" id="loadProgressTitle">Opening…</div><div class="lp-track"><div class="lp-fill" id="loadProgressFill"></div></div><div class="lp-meta"><span class="lp-stage" id="loadProgressStage"></span><span class="lp-pct" id="loadProgressPct">0%</span></div><div class="lp-detail" id="loadProgressDetail"></div></div></div>
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+</main>
+</div>
+</div>
+
+<script src="../js/interface/vendor/jsuites.js"></script>
+<script src="../js/interface/vendor/jspreadsheet.min.js"></script>
+<script src="../js/interface/stats-card.js"></script>
+<script src="../js/interface/core.js"></script>
+<script src="../js/interface/filename.js"></script>
+<script src="../js/interface/layout.js"></script>
+<script src="../js/interface/table.js"></script>
+<script src="../js/interface/gene-aliases.js"></script>
+<script src="../js/interface/analysis-core.js"></script>
+<script src="../js/interface/hooks.js"></script>
+<script src="../js/interface/loader.js"></script>
+<script src="../js/interface/main.js"></script>
+<script src="../js/interface/i18n-common.js"></script>
+<script src="../js/interface/i18n-pal-interface.js"></script>
+<script src="js/i18n.js"></script>
+<script src="../js/interface/lang-default.js?v=20261112-3"></script>
+<script src="../js/interface/settings.js"></script>
+<script src="../js/interface/tools.js"></script>
+<script src="../js/interface/tool-theme.js"></script>
+<script src="../js/interface/tool-page.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/render.js"></script>
+<script src="js/download.js"></script>
+<script src="js/clusterpal.js"></script>
+</body>
+</html>

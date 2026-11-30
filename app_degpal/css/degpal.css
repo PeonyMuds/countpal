@@ -1,0 +1,156 @@
+/* =====================================================================
+ * DEGPal · 专属样式
+ * ---------------------------------------------------------------------
+ * 只做三件事：
+ *   1. 把PalInterface的表格 / 画布 / 编辑器藏起来 —— DEGPal 的右侧主视图是自己的
+ *      DEG 名单面板（PalInterface的表格用来显示原始矩阵，这里用不上）；
+ *   2. 参数卡片里的滑杆 + “点击手输的数字”的样子；
+ *   3. 右侧名单表格的排版。
+ * 配色一律走PalInterface的 CSS 变量（--line / --muted / --cp-accent …）。
+ * ===================================================================== */
+
+/* ---------- 主视图：换成 DEG 名单面板 ---------- */
+.tool-app[data-tool="degpal"] .main > .main-table,
+.tool-app[data-tool="degpal"] .main > .main-canvas,
+.tool-app[data-tool="degpal"] .main > .main-edit { display: none !important; }
+
+/* DEGPal 没有“推进到下一阶段 / 还原原始数据”这两件事 */
+.tool-app[data-tool="degpal"] #mBtnApply,
+.tool-app[data-tool="degpal"] #mBtnRestore { display: none !important; }
+
+/* ---------- 右侧：名单面板 ---------- */
+.main-deg {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.deg-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    background: #fafbfc;
+    flex: none;
+}
+.deg-head-text { flex: 1 1 auto; min-width: 0; }
+.deg-title { font-size: 13.5px; font-weight: 700; color: var(--txt); }
+.deg-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.deg-filter {
+    flex: 0 0 auto;
+    width: 220px;
+    font-size: 12.5px;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--txt);
+}
+.deg-filter:focus { outline: none; border-color: var(--cp-accent, #e11d48); }
+.deg-filter:disabled { opacity: .5; }
+
+.deg-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.deg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.deg-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f8fafc;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: left;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+.deg-table td { padding: 5px 12px; border-bottom: 1px solid #f1f5f9; color: var(--txt); }
+.deg-table th.deg-c-num, .deg-table td.deg-num { text-align: right; font-variant-numeric: tabular-nums; }
+.deg-table th.deg-c-idx { width: 56px; }
+.deg-table td.deg-c-idx { width: 56px; color: #94a3b8; }
+.deg-table td.deg-gene { font-weight: 600; }
+.deg-table td.deg-pct { color: var(--cp-accent, #e11d48); font-weight: 600; }
+.deg-table tbody tr:hover td { background: #f8fafc; }
+
+.deg-empty { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.deg-empty[hidden] { display: none !important; }
+.deg-empty .empty-box { max-width: 540px; text-align: center; }
+
+/* ---------- 参数卡片：滑杆 + 右侧点击手输的数字 ---------- */
+.deg-res-row { gap: 8px; flex-wrap: nowrap; }
+.deg-res-row .lbl { flex: 0 0 auto; white-space: nowrap; }
+.deg-slider {
+    flex: 1 1 auto;
+    min-width: 100px;
+    height: 30px;                 /* 与右侧数值框、下面下拉菜单等高 */
+    accent-color: var(--cp-accent, #e11d48);
+    cursor: pointer;
+}
+.deg-slider:disabled { cursor: not-allowed; opacity: .5; }
+
+/* 滑杆右侧的数值框：
+   尺寸 / 圆角 / 字号都跟下面的下拉菜单（select）保持一致；
+   空闲时把边框和底色藏掉——只藏样式，盒子本身还在原地，所以不会跳动；
+   点一下进入编辑，框才显出来（focus 的样子也跟 select 一样）。
+   注意只作用于 input：.deg-num 这个 class 表格单元格里也在用。 */
+input.num-in.deg-num {
+    flex: 0 0 54px;
+    width: 54px;
+    box-sizing: border-box;
+    height: 30px;                 /* 同 select */
+    padding: 4px 8px;
+    text-align: right;
+    font-size: 12.5px;            /* 同 select */
+    line-height: 1.2;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--txt);
+    background: transparent;        /* 空闲：无框 */
+    border: 1px solid transparent;  /* 边框宽度留着、颜色藏掉 -> 不跳动 */
+    border-radius: 7px;             /* 同 select */
+    appearance: textfield;
+    -moz-appearance: textfield;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+/* 窄框里原生上下箭头太挤，去掉 */
+input.num-in.deg-num::-webkit-outer-spin-button,
+input.num-in.deg-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input.num-in.deg-num:hover:not(:disabled) { background: #f8fafc; }
+input.num-in.deg-num:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--cp-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-accent) 18%, transparent);
+}
+input.num-in.deg-num:disabled {
+    color: #94a3b8;
+    background: #f1f5f9;
+    border-color: #dbe2ea;
+}
+
+/* Fold change 悬浮提示（自建，样式沿用PalInterface的 .tt）：
+   换算读数加粗 + 主题色，一眼看到当前 log2 值对应多少倍 */
+.deg-tip-v {
+    font-weight: 700;
+    color: var(--cp-accent, #2563eb);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 底部两个导出按钮：
+   白按钮 = 原始名单（TXT），蓝按钮 = DEG 基因矩阵（主操作）。
+   PalInterface的主色样式写死在 .tool-app #mBtnCsv 上，这里给蓝按钮照抄一份。 */
+.m-bottom-actions > #degBtnList { margin-left: auto; }
+.tool-app #degBtnMatrix {
+    background: color-mix(in srgb, var(--cp-accent) 94%, #000);
+    border-color: color-mix(in srgb, var(--cp-accent) 94%, #000);
+    color: #fff;
+    font-weight: 600;
+}
+.tool-app #degBtnMatrix:hover { filter: brightness(.94); background: color-mix(in srgb, var(--cp-accent) 94%, #000); border-color: color-mix(in srgb, var(--cp-accent) 94%, #000); }
+.tool-app #degBtnMatrix:disabled { background: #e2e8f0; border-color: #e2e8f0; color: #94a3b8; filter: none; }

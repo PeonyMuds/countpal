@@ -1,0 +1,124 @@
+/* ClusterPal-specific canvas and controls; the page shell comes from css/interface.
+   Theme colour is not defined here: js/interface/tool-theme.js injects it from the CP_TOOLS registry. */
+body[data-tool="clusterpal"] #panelPlot .ph { color: var(--cp-accent); }
+#cpBusy[hidden] { display: none !important; }
+
+.cluster-stage {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #dbe3ed;
+    border-radius: 12px;
+    background: #f8fafc;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+}
+#clusterCanvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+#clusterCanvas.is-dragging { cursor: grabbing; }
+.cluster-empty {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px;
+    text-align: center;
+    background: linear-gradient(145deg, rgba(248, 250, 252, .98), rgba(239, 246, 255, .96));
+}
+.cluster-empty[hidden] { display: none !important; }
+.cluster-empty h2 { margin: 0; font-size: 22px; color: #0f172a; }
+.cluster-empty p { max-width: 520px; margin: 0 0 8px; color: #64748b; line-height: 1.6; }
+.cluster-canvas-tools {
+    position: absolute;
+    z-index: 2;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid rgba(203, 213, 225, .9);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
+    backdrop-filter: blur(8px);
+}
+.cluster-canvas-tools .icon-btn { width: 30px; height: 30px; font-size: 18px; }
+.cluster-canvas-hint {
+    position: absolute;
+    z-index: 2;
+    left: 12px;
+    bottom: 10px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    color: #64748b;
+    background: rgba(255, 255, 255, .86);
+    font-size: 11px;
+    pointer-events: none;
+}
+.cluster-busy {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(248, 250, 252, .72);
+    backdrop-filter: blur(2px);
+}
+.cluster-busy-card {
+    width: min(360px, calc(100% - 40px));
+    padding: 22px;
+    text-align: center;
+    border: 1px solid #dbe3ed;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, .14);
+}
+.cp-progress { height: 7px; margin: 14px 0 8px; overflow: hidden; border-radius: 99px; background: #e2e8f0; }
+#cpProgressFill { width: 0; height: 100%; border-radius: inherit; background: var(--cp-accent, #2563eb); transition: width .12s linear; }
+#cpProgressText { color: #64748b; font-size: 12px; }
+
+.cp-summary {
+    margin-bottom: 12px;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #475569;
+    background: #f8fafc;
+    font-size: 12px;
+    line-height: 1.65;
+}
+.cp-summary strong { color: #0f172a; }
+.cp-two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.cp-cut-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 2px 0 10px; }
+.cp-cut-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; line-height: 1.3; }
+.cp-cut-field .num-in { width: 100%; min-width: 0; }
+.cp-cut-grid + .field-note { margin-top: 0; }
+.cp-check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 8px; }
+.cp-check-grid .chk:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.cp-check-grid .chk input:disabled { cursor: not-allowed; }
+.cp-timing { margin-top: 6px; color: #64748b; font-size: 11px; line-height: 1.5; }
+.field-note { margin: 6px 0 10px; color: #64748b; font-size: 11px; line-height: 1.5; }
+.mt-12 { margin-top: 12px; }
+.status:empty { display: none; }
+.status { margin-top: 9px; padding: 8px 9px; border-radius: 7px; font-size: 11.5px; line-height: 1.5; }
+.status.ok { color: #166534; background: #f0fdf4; }
+.status.err { color: #b91c1c; background: #fef2f2; }
+.status.warn { color: #92400e; background: #fffbeb; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+#mainBottomActions > #cpDownloadPng { margin-left: auto; }
+

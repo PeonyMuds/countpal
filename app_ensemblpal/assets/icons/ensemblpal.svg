@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="EnsemblPal">
+  <defs>
+    <linearGradient id="ensemblpalBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ensemblpalBg)"/>
+  <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".95">
+    <circle cx="19" cy="32" r="7.5"/>
+    <path d="M26.5 32h9"/>
+    <path d="M35.5 24.5h13"/>
+    <path d="M35.5 32h13"/>
+    <path d="M35.5 39.5h13"/>
+  </g>
+</svg>

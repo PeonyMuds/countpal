@@ -1,0 +1,19 @@
+/* ============================================================================
+ *  tidypal.css —— TidyPal（数据预处理）专属样式
+ * ----------------------------------------------------------------------------
+ *  主题色由 js/interface/tool-theme.js 统一注入（唯一来源是 js/interface/tools.js）；
+ *  这里只放「只有 TidyPal 才用得到」的局部微调。
+ * ========================================================================== */
+
+/* 清洗 / 行名两张卡片的标题用强调色，视线不用逐字找 */
+body[data-tool="tidypal"] #cleanCard .ph,
+body[data-tool="tidypal"] #idCard .ph {
+    color: var(--cp-accent);
+}
+
+/* 编辑器网格与侧栏风格保持一致：边框更轻、圆角更柔 */
+body[data-tool="tidypal"] .jexcel_content {
+    border-radius: 8px;
+}
+
+/* 主题色不在这里定义：统一由 js/interface/tool-theme.js 从 CP_TOOLS 注册表注入 */

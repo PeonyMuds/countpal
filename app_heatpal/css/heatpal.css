@@ -1,0 +1,28 @@
+/* ============================================================================
+ *  heatmap.css —— HeatPal（热图绘制）专属样式
+ * ----------------------------------------------------------------------------
+ *  主题色由 js/interface/tool-theme.js 统一注入（唯一来源是 js/interface/tools.js）；
+ *  这里只放「只有 HeatPal 才用得到」的局部微调。
+ * ========================================================================== */
+
+/* 画布区留一点主色底，和冷色的表格区拉开层次 */
+body[data-tool="heatpal"] .canvas-wrap {
+    background: color-mix(in srgb, var(--cp-accent) 4%, var(--card));
+    border-color: color-mix(in srgb, var(--cp-accent) 22%, var(--line));
+}
+
+/* 左下角的缩放控件用本工具的主色 */
+body[data-tool="heatpal"] .canvas-controls {
+    border: 1px solid color-mix(in srgb, var(--cp-accent) 26%, transparent);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .12);
+}
+body[data-tool="heatpal"] .ctrl-btn:hover {
+    color: var(--cp-accent);
+}
+
+/* 绘图参数区的卡片标题 */
+body[data-tool="heatpal"] #panelPlot .ph {
+    color: var(--cp-accent);
+}
+
+/* 主题色不在这里定义：统一由 js/interface/tool-theme.js 从 CP_TOOLS 注册表注入 */

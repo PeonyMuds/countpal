@@ -1,0 +1,892 @@
+<!--
+  CountPal · filterpal · standalone 工具页
+  Copyright (c) 2026 WEI Shengnan
+  SPDX-License-Identifier: MIT
+
+--><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="application-version" content="v0.0.1">
+    <meta name="description" content="CountPal · FilterPal: paste a GOI list or tick the sample columns directly — keep only the gene rows you care about and the sample columns you analyse, with alias and PD-L1 ≈ PDL1 ≈ CD274 style matching.">
+    <link rel="shortcut icon" href="assets/icons/filterpal.svg" alt="Site Icon"/>
+    <title>FilterPal · Gene & Sample Filtering</title>
+    <link rel="stylesheet" href="../js/interface/vendor/jsuites.css">
+    <link rel="stylesheet" href="../js/interface/vendor/jspreadsheet.min.css">
+    <!-- PalInterface 通用样式 -->
+    <link rel="stylesheet" href="../css/interface/base.css">
+    <link rel="stylesheet" href="../css/interface/settings.css">
+    <link rel="stylesheet" href="../css/interface/tool-page.css">
+    <!-- 本工具专属样式（css/<工具 id>/） -->
+    <link rel="stylesheet" href="css/filterpal.css">
+    <script src="../js/interface/i18n.js?v=20261112-3"></script>
+</head>
+<body class="tool-app" data-tool="filterpal" data-tool-tab="analysis">
+
+<div class="app tool-app-shell">
+
+    <!-- ============ 顶部：工具身份栏（与 hub 同一套外壳） ============ -->
+    <header class="tabbar toolbar">
+        <div class="toolbar-tool">
+            <img class="toolbar-tool-logo" src="assets/icons/filterpal.svg" alt="">
+            <span class="toolbar-tool-name">FilterPal</span>
+        </div>
+        <span class="toolbar-spacer"></span>
+        <a class="help-icon" id="helpBtn" href="../help.html" target="_blank" rel="noopener"
+           title="User guide" aria-label="User guide">?</a>
+    </header>
+
+    <!-- ============ 主体：左侧步骤栏 + 右侧工作区 ============ -->
+    <div class="tab-body">
+        <div class="tool-sidebar" id="toolSidebar">
+            <p class="tool-intro">Keep only the genes and samples you need</p>
+<aside class="sidebar active" id="panelImport" data-panel="import">
+
+            <div class="timeline">
+
+            <!-- 数据源 -->
+            <div class="panel timeline-card" data-card="load" data-applied="false">
+                <div class="timeline-dot" title="Step 1"></div>
+                <div class="ph">Data source</div>
+                <button class="btn btn-primary btn-block" id="openFileBtn">Open file…</button>
+                <div class="url-row">
+                    <input type="text" id="sourceUrl" placeholder="CSV URL, e.g. sample/countpal.csv or https://…" spellcheck="false">
+                    <button class="btn" id="loadUrlBtn">Load URL</button>
+                </div>
+                <div class="drag-row" id="dropZone">
+                    Drag a CSV here (or anywhere in this window) to open
+                </div>
+                <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" hidden>
+                <span class="hint" id="loadInfo">No data loaded yet</span>
+            </div>
+
+            <!-- ===== 处理模块：清洗与编辑（Excel 式表格编辑，已迁入右侧主视图，此处仅留占位 / 状态） ===== -->
+            <div class="panel timeline-card" id="cleanCard" hidden data-card="clean" data-applied="false">
+                <div class="timeline-dot" title="Step 2"></div>
+                <div class="ph">Clean & edit</div>
+            </div>
+
+            <!-- 行名与基因标识列：Gene ID / Gene Symbol / 基因长度 三类列的现状与选择 -->
+            <div class="panel timeline-card" id="idCard" hidden data-card="idsel" data-applied="false">
+                <div class="timeline-dot" title="Data loaded"></div>
+                <div class="ph">Row name & gene identifier columns</div>
+                <div class="flex-row lenmode-row">
+                    <label class="chk"><input type="radio" name="idKeep" id="idSelId" value="id"> Use Gene ID as row name</label>
+                    <label class="chk"><input type="radio" name="idKeep" id="idSelSym" value="sym"> Use Gene Symbol as row name</label>
+                </div>
+                <span class="hint" id="idCardHint"></span>
+            </div>
+
+            <!-- 统计概览 -->
+            <div class="panel timeline-card" id="statsCard" hidden data-card="stats" data-applied="false" data-stats-card></div>
+
+            </div><!-- /.timeline -->
+        </aside>
+
+<aside class="sidebar is-hidden" id="panelProcess" data-panel="process">
+
+            <div class="timeline">
+
+            <!-- 基础处理 -->
+            <!-- 第 1 步 · 基因长度列（auto / manual / append / none 互斥） -->
+            <div class="panel timeline-card" data-card="autoLen" data-applied="true">
+                <div class="timeline-dot" title="Step 1 · always on"></div>
+                <div class="ph">Gene-length column</div>
+                <!-- 第 1 行：自动识别 -->
+                <div class="flex-row lenmode-row">
+                    <label class="chk">
+                        <input type="checkbox" id="autoLenToggle" checked> Auto-detect
+                    </label>
+                </div>
+                <!-- 第 2 行：手动指定（左侧复选 + 右侧下拉） -->
+                <div class="flex-row lenmode-row">
+                    <label class="chk">
+                        <input type="checkbox" id="manualLenToggle"> Manual
+                    </label>
+                    <select id="manualLenSel" class="len-sel" hidden></select>
+                </div>
+                <!-- 第 3 行：按 ENSG 追加；物种与 Ensembl → Gene Symbol 卡片双向同步 -->
+                <div class="flex-row lenmode-row">
+                    <label class="chk">
+                        <input type="checkbox" id="appendLenToggle"> Append gene length column
+                    </label>
+                    <select id="appendLenSpeciesSel" class="len-sel" hidden disabled>
+                        <option value="auto" selected>Auto-detect</option>
+                        <option value="human">Human (ENSG…)</option>
+                        <option value="mouse">Mouse (ENSMUSG…)</option>
+                    </select>
+                </div>
+                <span class="hint" id="autoLenInfo"></span>
+            </div>
+
+            <!-- 第 2 步 · 替换列名（样本名）—— 按需启用 -->
+            <div class="panel timeline-card proc" data-card="rename" data-applied="false">
+                <div class="timeline-dot" title="Step 2"></div>
+                <div class="ph">Rename columns (sample names)</div>
+                <button class="btn btn-small btn-block" id="renameBtn" disabled>Rename columns (sample names)…</button>
+                <span class="hint" id="renameInfo"></span>
+            </div>
+
+            <!-- Ensembl → Gene Symbol -->
+            <div class="panel timeline-card proc" id="mapCard" hidden data-card="map" data-applied="false" data-disabled="true">
+                <div class="timeline-dot" title="Step 3 · Ensembl tables only"></div>
+                <div class="ph">Ensembl → Gene Symbol</div>
+                <div class="map-species-row">
+                    <span class="lbl">Species</span>
+                    <select id="speciesSel" disabled>
+                        <option value="auto" selected>Auto-detect</option>
+                        <option value="human">Human (ENSG…)</option>
+                        <option value="mouse">Mouse (ENSMUSG…)</option>
+                    </select>
+                    <span class="hint" id="speciesInfo"></span>
+                </div>
+                <!-- 保留行名：映射命中后行名用 Gene Symbol 还是保留 Ensembl ID -->
+                <div class="map-species-row">
+                    <span class="lbl">Keep row name</span>
+                    <select id="nameKeepSel" disabled>
+                        <option value="symbol" selected>Gene Symbol</option>
+                        <option value="ens">Ensembl ID</option>
+                    </select>
+                    <span class="hint" id="nameKeepInfo"></span>
+                </div>
+                <label class="chk map-row">
+                    <input type="checkbox" id="mapMartToggle" disabled>
+                    <span class="map-name" id="martName">biomaRt (Mart)</span><span class="round-no" id="martNo"></span><span class="hit-no" id="martHit" title="Rows matched and replaced with a Gene Symbol in this round"></span>
+                </label>
+                <label class="chk map-row">
+                    <input type="checkbox" id="mapOrgdbToggle" disabled>
+                    <span class="map-name" id="orgdbName">org.*.eg.db</span><span class="round-no" id="orgdbNo"></span><span class="hit-no" id="orgdbHit" title="Rows matched and replaced with a Gene Symbol in this round"></span>
+                </label>
+                <div class="map-info" id="mapInfoTxt"></div>
+            </div>
+
+            <!-- 表达量换算 CPM / TPM / FPKM -->
+            <div class="panel timeline-card proc" id="normCard" hidden data-card="norm" data-applied="false">
+                <div class="timeline-dot" title="Step 4 · expression normalisation"></div>
+                <div class="ph">Normalization (CPM / TPM / FPKM)</div>
+                <div class="flex-row">
+                    <label class="chk"><input type="radio" name="normKind" id="normRaw" value="raw" checked> Raw counts</label>
+                    <label class="chk"><input type="radio" name="normKind" id="normCpm" value="cpm"> CPM</label>
+                    <label class="chk"><input type="radio" name="normKind" id="normTpm" value="tpm"> TPM</label>
+                    <label class="chk"><input type="radio" name="normKind" id="normFpkm" value="fpkm"> FPKM</label>
+                </div>
+                <!-- 隐藏低表达行（视图过滤，不参与换算；换算后阈值按当前显示数值判断） -->
+                <div class="lowrow">
+                    <div class="flex-row">
+                        <label class="chk">
+                            <input type="checkbox" id="lowExprToggle"> Hide low-expression rows
+                        </label>
+                        <span class="hint" id="lowExprInfo"></span>
+                    </div>
+                    <div class="minrow">
+                        <span class="lbl">Hide rows whose counts in every sample column are ≤</span>
+                        <input type="number" class="num-in" id="lowExprVal" value="0" min="0" step="1" disabled>
+                        <span class="lbl"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 统计概览（Tab 2） -->
+            <div class="panel timeline-card" id="statsCardProcess" hidden data-card="stats" data-applied="false" data-stats-card></div>
+
+            </div><!-- /.timeline -->
+        </aside>
+
+<aside class="sidebar active" id="panelAnalysis" data-panel="analysis">
+
+            <div class="timeline">
+
+            <!-- 样本筛选 -->
+            <div class="panel timeline-card proc filter-card" data-card="sample" data-default-mode="check" data-applied="false" data-paste-summary=" not found in the data">
+                <div class="timeline-dot" title="Step 1 · samples"></div>
+                <!-- 标题 + 右上角录入方式小开关 -->
+                <div class="ph-row">
+                    <div class="ph">Sample filter</div>
+                    <div class="mode-spacer"></div>
+                    <div class="filter-mode" role="tablist" aria-label="How to enter samples">
+                        <button type="button" class="mode-opt"            data-mode="paste" role="tab" aria-selected="false">Paste</button>
+                        <button type="button" class="mode-opt is-active" data-mode="check" role="tab" aria-selected="true">Check</button>
+                    </div>
+                </div>
+                <!-- 粘贴面板 -->
+                <div class="filter-pane" data-pane="paste" hidden>
+                    <textarea id="sampleListText" rows="3" class="filter-text" spellcheck="false"
+                              placeholder="One sample name per line (commas, spaces or tabs also work)"></textarea>
+                </div>
+                <!-- 勾选面板（默认显示） -->
+                <div class="filter-pane" data-pane="check">
+                    <div class="filter-check-toolbar">
+                        <input type="text" id="sampleSearch" class="filter-search"
+                               placeholder="Search sample names (live filter)" spellcheck="false" autocomplete="off">
+                        <button type="button" class="filter-tool-btn" data-tool-act="all">Select all</button>
+                        <button type="button" class="filter-tool-btn" data-tool-act="none">Select none</button>
+                        <button type="button" class="filter-tool-btn" data-tool-act="inv">Invert</button>
+                    </div>
+                    <div class="filter-check" id="sampleList"></div>
+                </div>
+                <!-- 公共操作条 -->
+                <div class="filter-actions">
+                    <button class="btn btn-small btn-primary" id="sampleApplyBtn">Apply</button>
+                    <button class="btn btn-small" id="sampleClearBtn">Clear</button>
+                    <span class="spacer"></span>
+                    <span class="filter-count" id="sampleCount">0 / 0 cols</span>
+                </div>
+                <!-- 底部小提示（找不到的项等） -->
+                <div class="filter-notice" id="sampleNotice" hidden></div>
+            </div>
+
+            <!-- Pseudogene 筛选 -->
+            <div class="panel timeline-card proc filter-card pseudo-card" data-card="pseudogene" data-applied="false">
+                <div class="timeline-dot" title="Step 2 · pseudogenes"></div>
+                <div class="ph-row">
+                    <div class="ph">Pseudogene filter</div>
+                    <div class="mode-spacer"></div>
+                    <label class="chk cp-toggle pseudo-toggle">
+                        <input type="checkbox" id="pseudoToggle"> Enable
+                    </label>
+                </div>
+                <fieldset class="pseudo-body" id="pseudoBody" disabled>
+                    <div class="map-species-row">
+                        <span class="lbl">Species</span>
+                        <select id="pseudoSpeciesSel" disabled>
+                            <option value="auto" selected>Auto-detect</option>
+                            <option value="human">Human (ENSG…)</option>
+                            <option value="mouse">Mouse (ENSMUSG…)</option>
+                        </select>
+                        <span class="warn-mark i18n-skip" id="pseudoSpeciesWarn" tabindex="0" hidden></span>
+                    </div>
+                    <span class="hint" id="pseudoSpeciesInfo"></span>
+                    <div class="filter-actions pseudo-status">
+                        <span class="filter-count" id="pseudoInfo">Disabled</span>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- GOI 筛选（感兴趣基因列表） -->
+            <div class="panel timeline-card proc filter-card" data-card="goi" data-default-mode="paste" data-applied="false" data-paste-summary=" not found in the data">
+                <div class="timeline-dot" title="Step 3 · GOI"></div>
+                <!-- 标题 + 右上角录入方式小开关 -->
+                <div class="ph-row">
+                    <div class="ph">GOI filter (genes of interest)</div>
+                    <div class="mode-spacer"></div>
+                    <div class="filter-mode" role="tablist" aria-label="How to enter GOI">
+                        <button type="button" class="mode-opt is-active" data-mode="paste" role="tab" aria-selected="true">Paste</button>
+                        <button type="button" class="mode-opt"            data-mode="check" role="tab" aria-selected="false">Check</button>
+                    </div>
+                </div>
+                <!-- 粘贴面板（默认显示） -->
+                <div class="filter-pane" data-pane="paste">
+                    <textarea id="goiText" rows="4" class="filter-text" spellcheck="false"
+                              placeholder="One gene per line (c(&quot;A&quot;,&quot;B&quot;) also works)"></textarea>
+                </div>
+                <!-- 勾选面板 -->
+                <div class="filter-pane" data-pane="check" hidden>
+                    <div class="filter-check-toolbar">
+                        <input type="text" id="goiListSearch" class="filter-search"
+                               placeholder="Search gene names (live filter)" spellcheck="false" autocomplete="off">
+                        <button type="button" class="filter-tool-btn" data-tool-act="all">Select all</button>
+                        <button type="button" class="filter-tool-btn" data-tool-act="none">Select none</button>
+                        <button type="button" class="filter-tool-btn" data-tool-act="inv">Invert</button>
+                    </div>
+                    <div class="filter-check" id="goiList"></div>
+                </div>
+                <!-- 公共操作条 -->
+                <div class="filter-actions">
+                    <button class="btn btn-small btn-primary" id="goiApplyBtn">Apply</button>
+                    <button class="btn btn-small" id="goiClearBtn">Clear</button>
+                    <span class="spacer"></span>
+                    <span class="filter-count" id="goiInfo">Disabled</span>
+                </div>
+                <!-- 底部小提示（找不到的项等） -->
+                <div class="filter-notice" id="goiNotice" hidden></div>
+            </div>
+
+            <!-- 统计概览（Tab 3） -->
+            <div class="panel timeline-card" id="statsCardAnalysis" hidden data-card="stats" data-applied="false" data-stats-card></div>
+
+            </div><!-- /.timeline -->
+        </aside>
+
+<aside class="sidebar is-hidden" id="panelPlot" data-panel="plot">
+
+            <div class="timeline">
+
+            <!-- ===== 1. 数据参数 ===== -->
+            <div class="panel timeline-card" data-card="heatmapData" data-applied="false">
+                <div class="timeline-dot" title="Data params"></div>
+                <div class="ph">Data params</div>
+                <!-- log 变换（独立一行，常用开关） -->
+                <label class="chk"><input type="checkbox" id="hmLog" checked> log₂(x + 1) transform</label>
+                <!-- 归一化：3 选 1 紧凑布局 -->
+                <div class="flex-row">
+                    <span class="lbl">Normalize</span>
+                    <label class="chk">
+                        <input type="radio" name="hmNorm" id="hmNormZ" value="z" checked> z-score
+                    </label>
+                    <label class="chk">
+                        <input type="radio" name="hmNorm" id="hmNorm01" value="01"> 0-1
+                    </label>
+                    <label class="chk">
+                        <input type="radio" name="hmNorm" id="hmNormNone" value="none"> None
+                    </label>
+                </div>
+                <!-- 排序：2 个紧凑复选框 -->
+                <div class="flex-row">
+                    <span class="lbl">Sort</span>
+                    <label class="chk">
+                        <input type="checkbox" id="hmSortRows" checked> By row total
+                    </label>
+                    <label class="chk">
+                        <input type="checkbox" id="hmSortCols"> By column total
+                    </label>
+                </div>
+                <span class="hint" id="hmInfo"></span>
+            </div>
+
+            <!-- ===== 2. 格子尺寸 & 边框 ===== -->
+            <div class="panel timeline-card" data-card="heatmapCellSize" data-applied="true">
+                <div class="timeline-dot" title="Cell size &amp; border"></div>
+                <div class="ph">Cell size & border</div>
+                <!-- 格子宽 / 高：各占一行，确保 range 滑杆有足够空间 -->
+                <div class="flex-row">
+                    <span class="lbl">Cell width</span>
+                    <input type="range" id="hmCellW" min="6" max="60" step="1" value="18">
+                    <span class="lbl mono" id="hmCellWVal">18</span>
+                </div>
+                <div class="flex-row">
+                    <span class="lbl">Cell height</span>
+                    <input type="range" id="hmCellH" min="1" max="60" step="1" value="18">
+                    <span class="lbl mono" id="hmCellHVal">18</span>
+                </div>
+                <!-- 边框：复选框 + 颜色 + 粗细 同行 -->
+                <div class="flex-row">
+                    <label class="chk"><input type="checkbox" id="hmCellBorderOn" checked> Border</label>
+                    <input type="color" id="hmCellBorderColor" value="#cbd5e1">
+                    <span class="lbl">Thickness</span>
+                    <input type="number" class="num-in" id="hmCellBorderW" value="1" min="0" max="4" step="0.5">
+                </div>
+            </div>
+
+            <!-- ===== 3. Gradient ===== -->
+            <div class="panel timeline-card" data-card="heatmapGradient" data-applied="true">
+                <div class="timeline-dot" title="Gradient"></div>
+                <div class="ph">Gradient</div>
+                <!-- 色卡（独立一行，每个 option 左侧带 80px 渐变预览条） -->
+                <div class="flex-row">
+                    <span class="lbl">Palette</span>
+                    <select id="hmGradPalette">
+                        <option value="custom" data-palette="custom">Custom (3-color)</option>
+                        <optgroup label="— Diverging (good for z-score) —">
+                            <option value="RdBu" data-palette="RdBu" selected>RdBu (red–blue, pheatmap default)</option>
+                            <option value="RdYlBu" data-palette="RdYlBu">RdYlBu (red–yellow–blue)</option>
+                            <option value="PiYG" data-palette="PiYG">PiYG (pink–green)</option>
+                            <option value="BrBG" data-palette="BrBG">BrBG (brown–brown-green)</option>
+                            <option value="PuOr" data-palette="PuOr">PuOr (purple–orange)</option>
+                        </optgroup>
+                        <optgroup label="— Sequential (perceptually uniform) —">
+                            <option value="viridis" data-palette="viridis">viridis (purple–green–yellow, matplotlib default)</option>
+                            <option value="magma" data-palette="magma">magma (black–purple–yellow)</option>
+                            <option value="plasma" data-palette="plasma">plasma (purple–pink–yellow)</option>
+                            <option value="inferno" data-palette="inferno">inferno (black–red–yellow)</option>
+                            <option value="GnBu" data-palette="GnBu">GnBu (white–cyan–blue)</option>
+                            <option value="YlOrRd" data-palette="YlOrRd">YlOrRd (yellow–orange–red)</option>
+                            <option value="Greys" data-palette="Greys">Greys (grayscale)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <!-- 三色（独立一行，仅在 Custom 时显示） -->
+                <div class="flex-row" id="hmGradCustomBox" hidden>
+                    <span class="lbl">3-color</span>
+                    <input type="color" id="hmGradLow" value="#2563eb">
+                    <input type="color" id="hmGradMid" value="#ffffff">
+                    <input type="color" id="hmGradHigh" value="#dc2626">
+                </div>
+                <!-- 位置（独立一行，select 完整显示） -->
+                <div class="flex-row">
+                    <span class="lbl">Position</span>
+                    <select id="hmGradPos">
+                        <option value="right" selected>Right</option>
+                        <option value="bottom">Down</option>
+                        <option value="left">Left</option>
+                        <option value="top">Up</option>
+                        <option value="none">Hide</option>
+                    </select>
+                </div>
+                <!-- 宽 + 长（同行，2 个数字输入） -->
+                <div class="flex-row">
+                    <span class="lbl">W</span>
+                    <input type="number" class="num-in" id="hmGradW" value="12" min="0" max="60" step="1" placeholder="0=12">
+                    <span class="lbl">L</span>
+                    <input type="number" class="num-in" id="hmGradH" value="0" min="0" max="300" step="1" placeholder="0=auto">
+                </div>
+            </div>
+
+            <!-- ===== 4. 列名 ===== -->
+            <div class="panel timeline-card" data-card="heatmapColLabels" data-applied="true">
+                <div class="timeline-dot" title="Column name"></div>
+                <div class="ph">Column name</div>
+                <div class="flex-row">
+                    <label class="chk"><input type="checkbox" id="hmColLabelsOn" checked> Show column name</label>
+                    <span class="lbl">Position</span>
+                    <select id="hmColLabelsPos">
+                        <option value="top" selected>Up</option>
+                        <option value="bottom">Down</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ===== 3. 行名 ===== -->
+            <div class="panel timeline-card" data-card="heatmapRowLabels" data-applied="true">
+                <div class="timeline-dot" title="Row name"></div>
+                <div class="ph">Row name</div>
+                <!-- 方式（独立一行，select 完整显示「聚类树引出」） -->
+                <div class="flex-row">
+                    <span class="lbl">Method</span>
+                    <select id="hmRowLabelsMode">
+                        <option value="all" selected>All</option>
+                        <option value="none">Hide all</option>
+                        <option value="ident">Ident line lead-out</option>
+                    </select>
+                </div>
+                <!-- 位置（独立一行） -->
+                <div class="flex-row">
+                    <span class="lbl">Position</span>
+                    <select id="hmRowLabelsSide">
+                        <option value="left" selected>Left</option>
+                        <option value="right">Right</option>
+                    </select>
+                </div>
+                <div class="ident-area" id="hmRowIdentBox" hidden>
+                    <textarea id="hmRowIdentText" rows="3" placeholder="One gene name per line (commas / spaces also work)…"></textarea>
+                    <span class="hint" id="hmRowIdentInfo"></span>
+                </div>
+            </div>
+
+            <!-- ===== 4. 聚类 ===== -->
+            <div class="panel timeline-card" data-card="heatmapCluster" data-applied="true">
+                <div class="timeline-dot" title="Clustering"></div>
+                <div class="ph">Clustering</div>
+
+                <!-- 行聚类：每行一个控件，label 固定宽度左对齐 -->
+                <div class="cluster-section" data-side="row">
+                    <div class="cluster-section-title">Rows: hierarchical clustering</div>
+                    <div class="ctl-toggles">
+                        <label class="chk"><input type="checkbox" id="hmClusterRows"> Enable clustering</label>
+                        <label class="chk"><input type="checkbox" id="hmRowClusterIdentOn" checked> Show ident line</label>
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">Position</span>
+                        <select id="hmRowClusterIdentPos">
+                            <option value="left" selected>Left</option>
+                            <option value="right">Right</option>
+                        </select>
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">Width</span>
+                        <input type="number" class="num-in" id="hmRowClusterIdentW" value="40" min="20" max="200" step="2">
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">Line width</span>
+                        <input type="number" class="num-in" id="hmRowClusterIdentThick" value="1" min="0.5" max="6" step="0.5">
+                    </div>
+                    <!-- 仅在「行聚类树 + 行名（all 模式） + 同侧」都满足时显示 -->
+                    <div class="ctl-check" id="hmRowClusterOutsideLabelsBox" hidden>
+                        <label class="chk"><input type="checkbox" id="hmRowClusterOutsideLabels"> Cluster tree outside row names</label>
+                    </div>
+                </div>
+
+                <!-- 列聚类：每行一个控件 -->
+                <div class="cluster-section" data-side="col">
+                    <div class="cluster-section-title">Cols: hierarchical clustering</div>
+                    <div class="ctl-toggles">
+                        <label class="chk"><input type="checkbox" id="hmClusterCols"> Enable clustering</label>
+                        <label class="chk"><input type="checkbox" id="hmColClusterIdentOn" checked> Show ident line</label>
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">Position</span>
+                        <select id="hmColClusterIdentPos">
+                            <option value="top" selected>Up</option>
+                            <option value="bottom">Down</option>
+                        </select>
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">Height</span>
+                        <input type="number" class="num-in" id="hmColClusterIdentH" value="40" min="20" max="200" step="2">
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">Line width</span>
+                        <input type="number" class="num-in" id="hmColClusterIdentThick" value="1" min="0.5" max="6" step="0.5">
+                    </div>
+                    <!-- 仅在「列聚类树 + 列名 + 同侧」都满足时显示 -->
+                    <div class="ctl-check" id="hmColClusterOutsideLabelsBox" hidden>
+                        <label class="chk"><input type="checkbox" id="hmColClusterOutsideLabels"> Cluster tree outside column names</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 5. 行顺序调整（拖拽调序；开启行聚类时自动隐藏） ===== -->
+            <div class="panel timeline-card" data-card="heatmapRowOrder" data-applied="true" id="hmRowOrderCard">
+                <div class="timeline-dot" title="Row order"></div>
+                <div class="ph">Row order</div>
+                <div class="flex-row">
+                    <span class="lbl">Order source</span>
+                    <select id="hmRowOrderMode">
+                        <option value="orig">Original order (from Tab3)</option>
+                        <option value="sum" selected>By total expression</option>
+                        <option value="manual">Manual drag</option>
+                    </select>
+                    <button class="btn btn-small" id="hmRowOrderReset">Reset</button>
+                </div>
+                <div class="order-list" id="hmRowOrderList"></div>
+                <span class="hint" id="hmRowOrderInfo"></span>
+            </div>
+
+            <!-- ===== 6. 列顺序调整（拖拽调序；开启列聚类时自动隐藏） ===== -->
+            <div class="panel timeline-card" data-card="heatmapColOrder" data-applied="true" id="hmColOrderCard">
+                <div class="timeline-dot" title="Column order"></div>
+                <div class="ph">Column order</div>
+                <div class="flex-row">
+                    <span class="lbl">Order source</span>
+                    <select id="hmColOrderMode">
+                        <option value="orig" selected>Original order (from Tab3)</option>
+                        <option value="sum">By total expression</option>
+                        <option value="manual">Manual drag</option>
+                    </select>
+                    <button class="btn btn-small" id="hmColOrderReset">Reset</button>
+                </div>
+                <div class="order-list" id="hmColOrderList"></div>
+                <span class="hint" id="hmColOrderInfo"></span>
+            </div>
+
+            <!-- ===== 7. 下载 ===== -->
+            <div class="panel timeline-card" data-card="heatmapDownload" data-applied="true">
+                <div class="timeline-dot" title="Download"></div>
+                <div class="ph">Download</div>
+                <div class="flex-row">
+                    <span class="lbl">DPI</span>
+                    <input type="number" class="num-in" id="hmDownloadDpi" value="300" min="72" max="600" step="50">
+                    <button class="btn btn-small" id="hmDrawBtn">Redraw</button>
+                </div>
+                <button class="btn btn-block btn-primary" id="hmDownloadBtn">Download PNG</button>
+            </div>
+
+            </div><!-- /.timeline -->
+        </aside>
+
+        <div class="s-foot">
+            CountPal · © 2026 WEI Shengnan
+        </div>
+        </div>
+
+        <main class="main" id="main">
+<div class="main-edit" id="mainEdit" hidden>
+                <!-- 类 Excel 菜单栏 -->
+                <div class="edit-menubar">
+                    <button class="btn btn-menu" id="editSearchBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        Find
+                    </button>
+                    <span class="edit-bar-sep"></span>
+                    <button class="btn btn-menu" id="editDelEmptyBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M14 2v5h5M8 15l2 2 4-4"/>
+                        </svg>
+                        Del empty
+                    </button>
+                    <button class="btn btn-menu" id="editDedupBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                        </svg>
+                        Dedupe
+                    </button>
+                    <button class="btn btn-menu" id="editTrimBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        Trim spaces
+                    </button>
+                    <span class="edit-bar-sep"></span>
+                    <button class="btn btn-menu" id="editFindSuspectBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9"  x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        Find anomaly rows
+                    </button>
+                    <svg class="scan-donut" id="suspectDonut" viewBox="0 0 36 36" hidden aria-hidden="true">
+                        <circle class="scan-donut-bg" cx="18" cy="18" r="15.5"/>
+                        <circle class="scan-donut-fg" cx="18" cy="18" r="15.5"/>
+                    </svg>
+                    <span class="spacer"></span>
+                </div>
+                <!-- jspreadsheet 容器 -->
+                <div id="spreadsheet" class="spreadsheet-container"></div>
+                <div class="eg-statusbar">
+                    <span id="egStatusLeft"></span>
+                    <span class="spacer"></span>
+                    <span id="editStatus"></span>
+                </div>
+                <!-- 未加载数据时的空状态 -->
+                <div class="edit-empty" id="editEmpty">
+                    <div class="empty-box">
+                        <div class="empty-title">Table editor</div>
+                        <p>No data loaded. Please choose in the left [Data source]:</p>
+                        <ul>
+                            <li>[Open file…] Upload CSV / TSV</li>
+                            <li>[Load URL] Load CSV from server</li>
+                        </ul>
+                        <p class="sub">You can also drag a CSV anywhere into this window to open it.</p>
+                    </div>
+                </div>
+                <!-- 搜索对话框（浮动窗口） -->
+                <div class="search-dialog" id="searchDialog" hidden>
+                    <div class="search-header">
+                        <span class="search-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                            </svg>
+                            Find
+                        </span>
+                        <button class="btn-close" id="searchCloseBtn">×</button>
+                    </div>
+                    <div class="search-body">
+                        <input type="text" id="searchInput" placeholder="Type what you want to find…" spellcheck="false" autofocus>
+                        <div class="search-options">
+                            <label><input type="checkbox" id="searchCaseSensitive"> Case-sensitive</label>
+                        </div>
+                        <div class="search-actions">
+                            <button class="btn" id="searchPrevBtn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="15 18 9 12 15 6"/>
+                                </svg>
+                                Prev
+                            </button>
+                            <button class="btn" id="searchNextBtn">
+                                Next
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="9 18 15 12 9 6"/>
+                                </svg>
+                            </button>
+                            <svg class="scan-donut" id="searchDonut" viewBox="0 0 36 36" hidden aria-hidden="true">
+                                <circle class="scan-donut-bg" cx="18" cy="18" r="15.5"/>
+                                <circle class="scan-donut-fg" cx="18" cy="18" r="15.5"/>
+                            </svg>
+                            <span class="search-result" id="searchResult"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<div class="main-table" id="mainTable">
+                <section class="sheet" id="tableCard" hidden>
+                    <div class="table-wrap" id="tableWrap">
+                        <table id="tbl">
+                            <thead id="thead"></thead>
+                            <tbody id="tbody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 分页（表格下方） -->
+                <div class="ctrlbar pagerbar">
+                    <span class="lbl">Per page</span>
+                    <select id="pageSizeSel">
+                        <option value="100" selected>100</option>
+                        <option value="200">200</option>
+                        <option value="500">500</option>
+                        <option value="2000">2000</option>
+                        <option value="0">All</option>
+                    </select>
+                    <button class="btn btn-small" id="prevBtn" disabled>Prev page</button>
+                    <button class="btn btn-small" id="nextBtn" disabled>Next page</button>
+                    <span class="pg-info" id="pageInfoTxt"></span>
+                </div>
+
+                <div class="empty-tip" id="emptyTip">
+                    <div class="empty-box">
+                        <div class="empty-title">CountPal · Data table area</div>
+                        <p>No data loaded. Please choose in the left [Data source]:</p>
+                        <ul>
+                            <li>[Open file…] Upload a bulk RNA-seq count matrix (CSV / TSV)</li>
+                            <li>Fill the URL box with a server address, then click [Load URL]</li>
+                        </ul>
+                        <p class="sub">You can also drag a CSV anywhere into this window to open it.</p>
+                    </div>
+                </div>
+            </div>
+
+<div class="main-canvas" id="mainCanvas" hidden>
+                <div class="canvas-wrap" id="canvasWrap">
+                    <canvas id="heatmapCanvas"></canvas>
+                    <!-- 浮动控制栏（左下角） -->
+                    <div class="canvas-controls">
+                        <button class="ctrl-btn" onclick="setCanvasZoom(Math.max(0.1, canvasTransform.scale - 0.1))">−</button>
+                        <button class="ctrl-btn ctrl-zoom" id="hmZoomValue" onclick="resetCanvasView()">100%</button>
+                        <button class="ctrl-btn" onclick="setCanvasZoom(Math.min(5, canvasTransform.scale + 0.1))">+</button>
+                        <button class="ctrl-btn" onclick="fitToView()">⊡</button>
+                        <button class="ctrl-btn" onclick="resetCanvasView()">⟲</button>
+                    </div>
+                </div>
+            </div>
+            <div class="m-bottom-actions" id="mainBottomActions">
+                <!-- 编辑器数据窗口分页（大文件一次只装载一页行；仅 Tab 1 显示，靠左） -->
+                <span class="edit-pager" id="editPager" hidden>
+                    <button class="btn btn-menu" id="edPagerPrev">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"/>
+                        </svg>
+                    </button>
+                    <span class="edit-pager-info" id="edPagerInfo"></span>
+                    <button class="btn btn-menu" id="edPagerNext">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+                    <select id="edPagerSize">
+                        <option value="100">100 rows/page</option>
+                        <option value="200" selected>200 rows/page</option>
+                        <option value="500">500 rows/page</option>
+                        <option value="1000">1000 rows/page</option>
+                    </select>
+                </span>
+                <button class="btn"           id="mBtnCsv"     type="button" disabled>Download CSV</button>
+                <button class="btn"           id="mBtnRestore" type="button" disabled>Restore</button>
+                <button class="btn btn-primary" id="mBtnApply"   type="button" disabled>Apply</button>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal-mask" id="renameModal" hidden>
+    <div class="modal">
+        <div class="modal-hd">
+            <span class="modal-title">Rename columns (sample names)</span>
+            <button class="btn btn-small" id="renameCloseBtn">✕</button>
+        </div>
+        <p class="modal-desc">
+            Both methods write into the same result column. Row names and the gene-length column are never renamed. Renames are remembered by the original column name and replayed when the data is loaded again.
+        </p>
+
+        <!-- 方式切换 Tab -->
+        <div class="modal-tabs" role="tablist">
+            <button class="modal-tab active" id="renameTabManual" data-mode="manual" role="tab" aria-selected="true">Method 1 · Manual rename</button>
+            <button class="modal-tab" id="renameTabDelim" data-mode="delim" role="tab" aria-selected="false">Method 2 · Split by delimiter</button>
+        </div>
+
+        <!-- 方式一：手动替换 -->
+        <div class="modal-pane" data-pane="manual">
+            <div class="modal-bar">
+                <input type="text" id="renameFilter" placeholder="Filter column names (only columns containing the word are shown)" spellcheck="false">
+                <span class="hint" id="renamePageInfo"></span>
+                <button class="btn btn-small" id="renamePrevBtn">Prev page</button>
+                <button class="btn btn-small" id="renameNextBtn">Next page</button>
+                <select id="renamePageSize">
+                    <option value="100">100 cols/page</option>
+                    <option value="200" selected>200 cols/page</option>
+                    <option value="1000">1000 cols/page</option>
+                </select>
+            </div>
+            <!-- 通用工具栏：CSV 导入导出（手动替换时启用，方式二时禁用） -->
+            <div class="modal-toolbar">
+                <span class="toolbar-hint">CSV Import/Export</span>
+                <span class="spacer"></span>
+                <button class="btn-tool" id="renameExportCsvBtn">
+                    <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 2v8"/>
+                        <path d="M5 7l3 3 3-3"/>
+                        <path d="M3 14h10"/>
+                    </svg>
+                    <span>Export CSV</span>
+                </button>
+                <button class="btn-tool" id="renameImportCsvBtn">
+                    <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 14V6"/>
+                        <path d="M5 9l3-3 3 3"/>
+                        <path d="M3 2h10"/>
+                    </svg>
+                    <span>Import CSV</span>
+                </button>
+                <input type="file" id="renameImportCsvFile" accept=".csv,text/csv" hidden>
+            </div>
+            <div class="modal-body">
+                <table id="renameTbl">
+                    <thead><tr><th>Current name</th><th>New name (empty = unchanged)</th></tr></thead>
+                    <tbody id="renameTbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 方式二：按分隔符切分 -->
+        <div class="modal-pane" data-pane="delim" hidden>
+            <div class="delim-controls">
+                <label class="delim-field">
+                    <span class="lbl">Delimiter</span>
+                    <div class="delim-input-wrap">
+                        <input type="text" id="renameDelim" placeholder="e.g. _" maxlength="8" spellcheck="false" autocomplete="off">
+                        <button type="button" class="delim-caret" id="renameDelimCaret" tabindex="-1" aria-label="Suggested symbols">▾</button>
+                        <div class="delim-dropdown" id="renameDelimDropdown" role="listbox" hidden></div>
+                    </div>
+                </label>
+                <label class="delim-field">
+                    <span class="lbl">Keep #</span>
+                    <select id="renameDelimPart"></select>
+                    <span class="lbl">seg</span>
+                </label>
+                <span class="hint delim-hint">
+                    Split every column name by the separator and keep only the given segment as the new name; columns with too few segments keep their original name.
+                    <b>Gene length column is excluded</b>.
+                </span>
+                <span class="spacer"></span>
+                <button class="btn btn-small btn-primary" id="renameDelimApplyBtn">Fill to right column →</button>
+            </div>
+            <div class="modal-body">
+                <table id="renameDelimTbl">
+                    <thead><tr><th>Current name (highlighted = will be kept)</th><th>New name (preview)</th></tr></thead>
+                    <tbody id="renameDelimTbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="modal-ft">
+            <span class="hint" id="renameStatus"></span>
+            <span class="spacer"></span>
+            <button class="btn btn-small" id="renameClearBtn">Clear all renames</button>
+            <button class="btn btn-small" id="renameCancelBtn">Cancel</button>
+            <button class="btn btn-small btn-primary" id="renameApplyBtn">Apply rename</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- 第三方库 -->
+<script src="../js/interface/vendor/jsuites.js"></script>
+<script src="../js/interface/vendor/jspreadsheet.min.js"></script>
+<!-- 应用脚本：PalInterface + 本工具专属层（顺序见 scripts/build_tools.py） -->
+<script src="../js/interface/stats-card.js"></script>
+<script src="../js/interface/core.js"></script>
+<script src="../js/interface/filename.js"></script>
+<script src="../js/interface/layout.js"></script>
+<script src="../js/interface/table.js"></script>
+<script src="../js/interface/gene-aliases.js"></script>
+<script src="../js/interface/analysis-core.js"></script>
+<script src="../js/interface/hooks.js"></script>
+<script src="../js/interface/loader.js"></script>
+<script src="../js/interface/main.js"></script>
+<script src="../js/interface/i18n-common.js"></script>
+<script src="../js/interface/i18n-pal-interface.js"></script>
+<script src="js/i18n.js"></script>
+<script src="../js/interface/lang-default.js?v=20261112-3"></script>
+<script src="../js/interface/settings.js"></script>
+<script src="../js/interface/tools.js"></script>
+<script src="../js/interface/tool-theme.js"></script>
+<script src="../js/interface/tool-page.js"></script>
+<script src="js/filter.js"></script>
+<script src="js/pseudogene.js"></script>
+<script src="js/download.js"></script>
+</body>
+</html>

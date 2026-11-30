@@ -1,0 +1,42 @@
+/* ============================================================================
+ *  ensemblpal.css —— EnsemblPal（Ensembl ID → Gene Symbol）专属样式
+ * ----------------------------------------------------------------------------
+ *  本工具是独立页面（standalone），只借用 PalInterface 的 base.css / tool-page.css 的
+ *  外壳与表格样式，这里只放「只有 EnsemblPal 才用得到」的局部微调。
+ * ========================================================================== */
+
+/* 主题色不在这里定义：统一由 js/interface/tool-theme.js 从 CP_TOOLS 注册表注入 */
+
+/* 映射卡片是本工具的核心，突出它 */
+body[data-tool="ensemblpal"] #mapCard .ph {
+    color: var(--cp-accent);
+}
+
+/* 当前生效的映射源用强调色标出来 */
+body[data-tool="ensemblpal"] #mapCard .chk:has(input[type="checkbox"]:checked) {
+    color: var(--cp-accent);
+    font-weight: 600;
+}
+
+/* 行名列与符号列的等宽显示 */
+body[data-tool="ensemblpal"] #tbl td:first-child,
+body[data-tool="ensemblpal"] #tbl th:first-child {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 空状态提示在有数据时隐藏 */
+body[data-tool="ensemblpal"] .empty-tip[hidden] { display: none !important; }
+
+/* 物种行：标签 / 下拉 / 提示标记 三列对齐（与 QuantPal 同一套做法），
+   标记出现或隐藏都不挤动下拉 */
+body[data-tool="ensemblpal"] .map-species-row.species-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 16px;
+    align-items: center;
+    column-gap: 8px;
+}
+body[data-tool="ensemblpal"] .map-species-row.species-row > select {
+    width: 100%;
+    min-width: 0;
+}
+body[data-tool="ensemblpal"] .map-species-row.species-row > .warn-mark { justify-self: center; }

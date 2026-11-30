@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="HeatPal">
+  <defs>
+    <linearGradient id="heatpalBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fb923c"/>
+      <stop offset="1" stop-color="#c2410c"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#heatpalBg)"/>
+  <g fill="#ffffff">
+    <rect x="13" y="13" width="10" height="10" rx="2.5" opacity=".95"/>
+    <rect x="27" y="13" width="10" height="10" rx="2.5" opacity=".62"/>
+    <rect x="41" y="13" width="10" height="10" rx="2.5" opacity=".32"/>
+    <rect x="13" y="27" width="10" height="10" rx="2.5" opacity=".5"/>
+    <rect x="27" y="27" width="10" height="10" rx="2.5" opacity=".92"/>
+    <rect x="41" y="27" width="10" height="10" rx="2.5" opacity=".42"/>
+    <rect x="13" y="41" width="10" height="10" rx="2.5" opacity=".3"/>
+    <rect x="27" y="41" width="10" height="10" rx="2.5" opacity=".72"/>
+    <rect x="41" y="41" width="10" height="10" rx="2.5" opacity=".98"/>
+  </g>
+</svg>
