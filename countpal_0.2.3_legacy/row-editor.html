@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title id="docTitle">编辑行文本 · CountPal</title>
+<style>
+:root {
+    --bg: #eef1f6;
+    --card: #ffffff;
+    --line: #e2e8f0;
+    --txt: #1e293b;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+}
+* { box-sizing: border-box; }
+html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--txt);
+    font: 14px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+}
+body {
+    display: flex;
+    flex-direction: column;
+}
+.app {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, .3);
+    margin: 14px;
+    overflow: hidden;
+}
+.head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+}
+.title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: .3px;
+}
+.subtitle {
+    font-size: 12px;
+    color: var(--muted);
+}
+.body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    overflow: hidden;
+}
+.help {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.55;
+}
+.help code {
+    background: #f1f5f9;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-size: 11.5px;
+}
+textarea {
+    flex: 1 1 auto;
+    min-height: 120px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: #0f172a;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    resize: none;
+    outline: none;
+}
+textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+.preview {
+    flex: none;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    background: #f8fafc;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    max-height: 80px;
+    overflow: auto;
+    word-break: break-all;
+}
+.preview b {
+    color: #2563eb;
+    font-weight: 700;
+    margin-right: 6px;
+}
+.foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line);
+    background: #f8fafc;
+}
+.foot .spacer { flex: 1 1 auto; }
+.btn {
+    padding: 7px 18px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--txt);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: .12s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    min-width: 96px;
+    justify-content: center;
+}
+.btn:hover { background: #eef2f7; border-color: #94a3b8; }
+.btn:active { background: #e2e8f0; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.btn-primary:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+}
+.btn-primary:disabled {
+    background: #93c5fd;
+    border-color: #93c5fd;
+    color: #fff;
+}
+.btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+}
+.btn-ghost:hover {
+    background: #eef2f7;
+    border-color: #cbd5e1;
+    color: var(--txt);
+}
+.kbd {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 6px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <div class="head">
+        <div>
+            <div class="title">编辑行文本并重新解析</div>
+            <div class="subtitle" id="subtitle">等待主窗口输入…</div>
+        </div>
+    </div>
+    <div class="body">
+        <p class="help" data-i18n="rowedit.help1">
+            按 <code>Tab</code> 分隔每个单元格；空行也可以正常解析。<br>
+            小提示：<code>Ctrl</code>+<code>Enter</code> 立即应用并关闭。
+        </p>
+        <textarea id="editor" spellcheck="false" placeholder="按 Tab 键分隔每列文本…"></textarea>
+        <div class="preview" id="preview"><b>解析预览：</b><span id="previewCnt">—</span></div>
+    </div>
+    <div class="foot">
+        <span class="kbd">Esc 关闭 · Ctrl+Enter 应用</span>
+        <span class="spacer"></span>
+        <button class="btn" id="cancelBtn">取消</button>
+        <button class="btn btn-primary" id="applyBtn">重新解析并替换</button>
+    </div>
+</div>
+<script src="js/countpal-i18n.js"></script>
+<script>
+'use strict';
+let rowIndex = -1;
+let liveParser = null;  // 节流定时器
+
+function postReady() {
+    try { window.opener && window.opener.postMessage({ type: 'row-editor-ready' }, '*'); }
+    catch (e) {}
+}
+
+function applyToOpener() {
+    const ta = document.getElementById('editor');
+    const text = ta.value;
+    const cells = text.split('\t');
+    try {
+        window.opener && window.opener.postMessage({
+            type: 'row-editor-apply',
+            rowIndex: rowIndex,
+            cells: cells,
+        }, '*');
+    } catch (e) { console.error(e); }
+    setTimeout(() => window.close(), 80);
+}
+
+function cancelAndClose() {
+    try { window.opener && window.opener.postMessage({ type: 'row-editor-cancel' }, '*'); } catch (e) {}
+    window.close();
+}
+
+function updatePreview() {
+    const ta = document.getElementById('editor');
+    const cnt = document.getElementById('previewCnt');
+    const cells = ta.value.split('\t');
+    if (window.CP_I18N) {
+        cnt.textContent = CP_I18N.t('rowedit.previewFmt', { cells: cells.length, len: ta.value.length });
+    } else {
+        cnt.textContent = `${cells.length} 个单元格（按 Tab 分隔） · 共 ${ta.value.length} 字符`;
+    }
+}
+
+function updateApplyEnabled() {
+    const applyBtn = document.getElementById('applyBtn');
+    applyBtn.disabled = (rowIndex < 0);
+}
+
+function init(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    rowIndex = (typeof payload.rowIndex === 'number') ? payload.rowIndex : -1;
+    const cells = Array.isArray(payload.cells) ? payload.cells : [];
+    const headers = Array.isArray(payload.headers) ? payload.headers : [];
+    const text = cells.map(c => (c == null ? '' : String(c))).join('\t');
+
+    document.getElementById('subtitle').textContent = window.CP_I18N
+        ? CP_I18N.t('rowedit.rowLoadedFmt', { n: rowIndex + 1, cells: cells.length })
+        : `第 ${rowIndex + 1} 行（共 ${cells.length} 个单元格）`;
+    const ta = document.getElementById('editor');
+    ta.value = text;
+    ta.focus();
+    ta.setSelectionRange(0, 0);
+
+    if (headers.length) {
+        const tip = document.createElement('span');
+        tip.style.cssText = 'color:#475569;font-weight:600;margin-right:6px;';
+        tip.textContent = window.CP_I18N ? CP_I18N.t('rowedit.colNamesLabel') : '列名：';
+        document.getElementById('preview').insertBefore(tip, document.getElementById('previewCnt'));
+        const sep = document.createElement('span');
+        const emptyLabel = window.CP_I18N ? CP_I18N.t('rowedit.colEmpty') : '(空)';
+        sep.textContent = headers.map((h, i) => `[${i + 1}] ${h || emptyLabel}`).join(' · ');
+        sep.style.color = '#64748b';
+        sep.style.fontFamily = 'Consolas, monospace';
+        sep.style.fontSize = '11.5px';
+        sep.style.display = 'block';
+        sep.style.marginTop = '6px';
+        document.getElementById('preview').appendChild(sep);
+    }
+
+    updatePreview();
+    updateApplyEnabled();
+}
+
+// 只接受来自 opener 的消息（已合并到下方 i18n 区块，此处删除原 handler 以避免重复）
+
+
+// 按钮
+document.getElementById('applyBtn').onclick = applyToOpener;
+document.getElementById('cancelBtn').onclick = cancelAndClose;
+
+// 键盘
+document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+        ev.preventDefault();
+        cancelAndClose();
+    } else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+        ev.preventDefault();
+        applyToOpener();
+    }
+});
+
+// 实时预览（节流）
+document.getElementById('editor').addEventListener('input', () => {
+    if (liveParser) clearTimeout(liveParser);
+    liveParser = setTimeout(updatePreview, 80);
+});
+
+// 初装 i18n（DOM 已经解析完成，模块也已加载）
+if (window.CP_I18N) applyI18nStatic();
+
+// ===== i18n 整合 =====
+function applyI18nStatic() {
+    if (!window.CP_I18N) return;
+    // title
+    document.title = CP_I18N.t('rowedit.title');
+    document.getElementById('docTitle') &&
+        (document.getElementById('docTitle').textContent = CP_I18N.t('rowedit.title'));
+    // 静态文本节点
+    CP_I18N.applyTranslations(document.body);
+    // 各按钮/标签单独刷新
+    document.getElementById('cancelBtn').textContent = CP_I18N.t('rowedit.cancelBtn');
+    document.getElementById('applyBtn').textContent = CP_I18N.t('rowedit.applyBtn');
+    const ta = document.getElementById('editor');
+    if (ta) ta.placeholder = CP_I18N.t('rowedit.placeholder');
+    // subtitle (idle)
+    const sub = document.getElementById('subtitle');
+    if (sub && rowIndex < 0) sub.textContent = CP_I18N.t('rowedit.subtitleIdle');
+    // kbd hint
+    const kbd = document.querySelector('.kbd');
+    if (kbd) kbd.textContent = CP_I18N.t('rowedit.kbdHint');
+    // preview label
+    const preview = document.getElementById('preview');
+    if (preview) {
+        const bLabel = preview.querySelector('b');
+        if (bLabel && bLabel.dataset && bLabel.dataset.label === 'preview') {
+            bLabel.textContent = CP_I18N.t('rowedit.previewLabel');
+        } else if (bLabel) {
+            // 第一段 <b> 是"解析预览："标签，做标记
+            bLabel.setAttribute('data-label', 'preview');
+            bLabel.textContent = CP_I18N.t('rowedit.previewLabel');
+        }
+    }
+    // 重绘动态预览（如果已经初始化）
+    if (typeof updatePreview === 'function') updatePreview();
+    if (typeof updateApplyEnabled === 'function') updateApplyEnabled();
+    // 行信息（若 init 已过）
+    if (rowIndex >= 0) {
+        const sub = document.getElementById('subtitle');
+        // cells 由 init 时提供，重新计算长度
+        const text = (document.getElementById('editor') || {}).value || '';
+        const cells = text.split('\t');
+        if (sub) sub.textContent = CP_I18N.t('rowedit.rowLoadedFmt', { n: rowIndex + 1, cells: cells.length });
+    }
+}
+
+window.addEventListener('message', (ev) => {
+    if (!ev || !ev.data || ev.data.type !== 'row-editor-init') return;
+    init(ev.data);
+    if (window.CP_I18N) applyI18nStatic();
+});
+
+// 监听语言切换（同源跨窗口广播）
+if (window.CP_I18N) {
+    CP_I18N.onChange(() => applyI18nStatic());
+}
+
+// 通知父窗口我已就绪
+postReady();
+
+// 父窗口意外刷新/关闭时同步通知
+window.addEventListener('beforeunload', () => {
+    try { window.opener && window.opener.postMessage({ type: 'row-editor-closed' }, '*'); } catch (e) {}
+});
+
+// 如果超过 30 秒没人初始化，自动关闭以避免孤儿窗口
+setTimeout(() => {
+    if (rowIndex < 0) {
+        document.getElementById('subtitle').textContent = window.CP_I18N
+            ? CP_I18N.t('rowedit.subtitleClosed')
+            : '未连接到主窗口，已自动关闭';
+        setTimeout(() => window.close(), 1500);
+    }
+}, 30000);
+</script>
+</body>
+</html>

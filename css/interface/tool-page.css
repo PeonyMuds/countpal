@@ -1,0 +1,157 @@
+/* ============================================================================
+ *  countpal-tool.css —— CountPal 工具页 · 标准化外壳样式
+ *  ----------------------------------------------------------------------------
+ *  每个工具页（tools/*.html）共用同一套"标准化 interface"：
+ *
+ *      ┌───────────────────────────────────────────────────────┐
+ *      │ [工具图标 + 工具名]                  徽章 │ ? ⚙        │  顶部工具栏
+ *      ├──────────────────────┬────────────────────────────────┤
+ *      │ 步骤栏               │  工作区                        │
+ *      │  · 数据源             │  （编辑器 / 表格 / 热图画布）    │
+ *      │  · 工具设置           │                                │
+ *      ├──────────────────────┴────────────────────────────────┤
+ *      │                              [下载 CSV] [还原]          │  结果条
+ *      └───────────────────────────────────────────────────────┘
+ *
+ *  主题色通过 body 上的 --cp-accent / --cp-accent-soft 注入（每个工具一个色）。
+ * ========================================================================== */
+
+/* ================================================================
+   顶部工具栏
+   ================================================================ */
+/* 顶栏统一由 base.css 接管：
+   - .toolbar            → align-items: center
+   - .toolbar-spacer     → 把右侧内容推到最右
+   工具页左上角不再是「工具箱 / 返回首页」，而是本工具的 logo + 名字；
+   这块的宽度同样取 var(--side-w)，保证顶栏竖分界线与下方左栏竖分界线对齐。 */
+.toolbar-tool {
+    flex: 0 0 var(--side-w);
+    width: var(--side-w);
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+    /* 与 hub 的 .brand 同款：身份块占满整条顶栏高度，
+       这样渐变底和右侧竖分界线都通到顶（否则竖线只剩半截）。 */
+    align-self: stretch;
+}
+.toolbar-tool-logo {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    object-fit: contain;
+}
+.toolbar-tool-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ================================================================
+   左侧步骤栏：复刻 0.2.3 原版 —— 一条纵向时间线 + 卡片
+   （数据源面板始终可见；本工具对应的面板带 .active 才显示）
+   ================================================================ */
+.tool-sidebar {
+    position: relative;         /* 时间线竖线（::before）的定位基准 */
+    width: var(--side-w);
+    flex: none;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+.tool-sidebar::-webkit-scrollbar { width: 9px; }
+.tool-sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; border: 2px solid #fff; }
+
+/* 只显示"数据源面板（始终可见）+ 本工具对应的面板（.active）"，
+   由外层容器统一滚动 */
+.tool-sidebar > .sidebar { display: none; }
+.tool-sidebar > .sidebar.active,
+.tool-sidebar > #panelImport { display: flex; }
+.tool-sidebar > .sidebar {
+    width: 100%;
+    flex: none;
+    overflow: visible;
+    padding: 0;
+    border-right: 0;
+    background: transparent;
+}
+/* 两个面板之间保持与卡片一致的 10px 间距（接上时间线） */
+.tool-sidebar > .sidebar + .sidebar { margin-top: 10px; }
+
+/* 时间线：与 0.2.3 相同，每段 .timeline 自己画线（只贴合卡片高度）；
+   当本工具面板也显示时，数据源面板的线向下延伸一点，把两段接上 */
+.tool-sidebar:has(> .sidebar.active:not(#panelImport)) #panelImport .timeline::before { bottom: -24px; }
+
+/* 卡片默认即 0.2.3 的"待启用"灰底；.is-applied / .is-disabled 另行覆盖。
+   显式标成 active 的卡片（data-card-state="active"）由 base.css 的三态层接管。 */
+.tool-sidebar .timeline-card:not(.is-applied):not(.is-disabled):not([data-card-state="active"]) {
+    background: var(--tl-pending-bg);
+    color: var(--tl-pending);
+}
+.tool-sidebar .timeline-card:not(.is-applied):not(.is-disabled):not([data-card-state="active"]) .ph { color: var(--tl-pending); }
+.tool-sidebar .timeline-card:not(.is-applied):not(.is-disabled):not([data-card-state="active"]) .timeline-dot {
+    border-color: var(--tl-spine);
+    background: var(--tl-pending-bg);
+}
+
+/* 页脚：隐藏各 aside 自带的，统一用侧栏底部这一个（与右侧操作条同高、贴底） */
+.tool-sidebar > .sidebar .s-foot { display: none; }
+.tool-sidebar > .s-foot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: 52px;
+    margin: auto -12px -12px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
+    background: #fff;
+}
+
+/* 工具标语条：0.2.3 的侧栏没有这一条，隐藏以保持原版外观 */
+.tool-intro { display: none; }
+
+/* 非"预处理"工具：数据源卡片之外，导入专属的卡片不显示 */
+.tool-app:not(.tool-is-prep) #cleanCard,
+.tool-app:not(.tool-is-prep) #idCard,
+.tool-app:not(.tool-is-prep) #statsCard { display: none !important; }
+
+/* ================================================================
+   底部结果条：只保留"下载 CSV / 还原"，CSV 作为主操作
+   ================================================================ */
+.tool-app .main > .m-bottom-actions {
+    margin: 10px -10px -10px;
+    background: #fff;
+}
+.tool-app #mBtnApply { display: none !important; }
+.tool-app #mBtnCsv {
+    background: color-mix(in srgb, var(--cp-accent) 94%, #000);
+    border-color: color-mix(in srgb, var(--cp-accent) 94%, #000);
+    color: #fff;
+    font-weight: 600;
+}
+.tool-app #mBtnCsv:hover { filter: brightness(.94); background: color-mix(in srgb, var(--cp-accent) 94%, #000); border-color: color-mix(in srgb, var(--cp-accent) 94%, #000); }
+.tool-app #mBtnCsv:disabled { background: #e2e8f0; border-color: #e2e8f0; color: #94a3b8; filter: none; }
+
+/* 双栏布局时，左右底栏共用同一条水平分界线；窄屏仍允许按钮换行。 */
+@media (min-width: 901px) {
+    .tool-sidebar > .s-foot,
+    .tool-app .main > .m-bottom-actions {
+        height: 52px;
+        min-height: 52px;
+        flex: 0 0 52px;
+    }
+    .tool-app .main > .m-bottom-actions { flex-wrap: nowrap; }
+}

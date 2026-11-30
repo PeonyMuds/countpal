@@ -1,0 +1,68 @@
+/* ============================================================================
+ *  countpal-standalone.css
+ *  ----------------------------------------------------------------------------
+ *  Standalone 独立页（tab1.html / tab2.html / tab3.html / tab4.html）专属样式。
+ *  ----------------------------------------------------------------------------
+ *  用途：解决 standalone 页面**运行时注入**的 DOM 元素（原 index.html 中没有
+ *        的）所需的样式——主要是 bootstrap.js 注入的"◀ 完整版"按钮，
+ *        以及 tabbar 在独立页下的小幅微调。
+ *
+ *  主页面（index.html / help.html）不加载这个 css；只有 standalone 页面会 link 它。
+ *
+ *  注意：
+ *    - 不与 countpal.css 中的 .help-icon / .brand 等通用规则冲突
+ *    - 所有规则都限定在 .standalone-app 容器内
+ * ========================================================================== */
+
+/* ============================================================================
+ *  顶部 tabbar 微调 + 注入按钮（back-to-full）
+ * ========================================================================== */
+.standalone-app .tabbar { padding-right: 8px; }
+
+/* back-to-full 推到 tabbar 最右（独立页无 nav.tabs 撑开剩余空间，
+  用 margin-left: auto 让 back-to-full + help-icon + settings-btn 一起靠右） */
+.standalone-app .tabbar .back-to-full {
+    margin-left: auto;
+}
+
+/* "◀ 完整版"链接：与 .help-icon 同一高度（32px）+ 居中对齐 */
+.standalone-app .tabbar .back-to-full {
+    flex: none;
+    align-self: center;                 /* 与 .help-icon 一致 */
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;                        /* 与 .help-icon 一致 */
+    padding: 0 12px;
+    margin-right: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid #cbd5e1;           /* 与 .help-icon 一致 */
+    border-radius: 16px;                 /* 圆角矩形，与 .help-icon 直径 (32px) 协调 */
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    cursor: pointer;
+    user-select: none;
+}
+.standalone-app .tabbar .back-to-full:hover {
+    background: #eff6ff;                 /* 与 .help-icon:hover 一致 */
+    border-color: var(--accent, #6366f1);
+    color: var(--accent-dark, #4338ca);
+}
+.standalone-app .tabbar .back-to-full:active { transform: scale(.97); }
+.standalone-app .tabbar .back-to-full:focus-visible { outline: 2px solid #bfdbfe; outline-offset: 2px; }
+
+/* ============================================================================
+ *  品牌信息 + 状态徽章在独立页的小幅微调
+ * ========================================================================== */
+.standalone-app .tabbar .brand .brand-txt h1 { font-size: 18px; }
+.standalone-app .tabbar .brand .brand-txt .brand-sub { font-size: 11px; color: #64748b; }
+.standalone-app .tabbar .badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; }
+.standalone-app .tabbar .badge-idle { background: #f1f5f9; color: #475569; }
+.standalone-app .tabbar .badge-loaded { background: #dcfce7; color: #166534; }
+.standalone-app .tabbar .badge-error  { background: #fee2e2; color: #991b1b; }
+
+/* 主区在独立页下让出顶部空间 */
+.standalone-app .tab-body .main { padding-top: 4px; }

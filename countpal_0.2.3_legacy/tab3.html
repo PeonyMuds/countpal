@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CountPal · ③ 分析（独立页）</title>
+    <link rel="shortcut icon" href="./CountPal_logo_mini.svg" alt="Site Icon"/>
+    <link rel="stylesheet" href="js/vendor/jsuites.css">
+    <link rel="stylesheet" href="js/vendor/jspreadsheet.min.css">
+    <link rel="stylesheet" href="countpal.css">
+    <!-- Standalone 专属样式（"◀ 完整版"按钮等） -->
+    <link rel="stylesheet" href="css/countpal-standalone.css">
+    <!-- 设置按钮 + Popup 菜单（⚙）+ 语言切换 -->
+    <link rel="stylesheet" href="css/countpal-settings.css">
+</head>
+<body data-standalone-tab="analysis" data-standalone-readonly="1">
+
+<div class="app standalone-app" data-tab="analysis">
+
+    <!-- ============ 顶部：品牌 + 当前 Tab 名 + 状态徽章（隐藏 Tab 切换条） ============ -->
+    <header class="tabbar">
+        <div class="brand">
+            <div class="brand-txt">
+                <h1>CountPal</h1>
+                <span class="brand-sub" data-i18n="app.brandSub.tab3">bulk RNA-seq 计数矩阵查看器 · ③ 分析</span>
+            </div>
+            <span id="loadBadge" class="badge badge-idle" data-i18n="common.unloaded">未载入</span>
+        </div>
+<a class="help-icon" id="helpBtn" href="help.html" target="_blank" rel="noopener"
+           title="使用说明" aria-label="使用说明">?</a>
+    </header>
+
+    <div class="tab-body">
+
+        <!-- ============ 侧栏：包含全部 4 个 panel（当前显示，其它 hidden） ============ -->
+        <aside class="sidebar" id="panelImport" data-panel="import">
+<div class="timeline">
+
+            <!-- 数据源 -->
+            <div class="panel timeline-card" data-card="load" data-applied="false">
+                <div class="timeline-dot" title="第 1 步"></div>
+                <div class="ph">数据源</div>
+                <button class="btn btn-primary btn-block" id="openFileBtn"
+                        title="打开本机任意 CSV 文件（测试时可选择 sample/countpal.csv）">打开文件…</button>
+                <div class="url-row">
+                    <input type="text" id="sourceUrl" placeholder="CSV 的 URL，如 sample/countpal.csv 或 https://…" spellcheck="false"
+                           title="服务器上 CSV 的 URL：同源相对/绝对地址或完整 http(s) 地址">
+                    <button class="btn" id="loadUrlBtn" title="加载 URL">加载 URL</button>
+                </div>
+                <div class="drag-row" id="dropZone" title="把 CSV 文件拖放到此窗口任意位置打开">
+                    把 CSV 拖到此处（或本窗口任意位置）打开
+                </div>
+                <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" hidden>
+                <span class="hint" id="loadInfo">尚未载入数据</span>
+            </div>
+
+            <!-- ===== 处理模块：清洗与编辑（Excel 式表格编辑，已迁入右侧主视图，此处仅留占位 / 状态） ===== -->
+            
+
+            <!-- 行名与基因标识列：Gene ID / Gene Symbol / 基因长度 三类列的现状与选择 -->
+            <div class="panel timeline-card" id="idCard" hidden data-card="idsel" data-applied="false">
+                <div class="timeline-dot" title="数据已载入"></div>
+                <div class="ph">行名与基因标识列<span class="q" tabindex="0"
+                    data-tt="载入时按列名识别两类基因标识：Gene ID（gene_id / Geneid / Ensembl…）与 Gene Symbol（gene_name / symbol…）。表格第 1 列是行名，其余列参与求和 / 换算，所以只能保留一列标识：选中的那列作行名，另一列的值保留在页面内存里（表中不占列），随时可切回。&#10;&#10;建议：表里没有基因长度列、要做 TPM / FPKM → 保留 Gene ID（基因长度映射以 ENSG / ENSMUSG 为键）；有长度列或只用 CPM、只比较表达量 → 保留 Gene Symbol。">?</span></div>
+                <div class="flex-row lenmode-row">
+                    <label class="chk"><input type="radio" name="idKeep" id="idSelSym" value="sym"> Gene Symbol 作行名</label>
+                    <label class="chk"><input type="radio" name="idKeep" id="idSelId" value="id"> Gene ID 作行名</label>
+                </div>
+                <span class="hint" id="idCardHint"></span>
+            </div>
+
+            <!-- 统计概览 -->
+            
+
+            </div><!-- /.timeline -->
+
+            <div class="s-foot">
+                CountPal · © 2026 WEI Shengnan
+            </div>
+        </aside>
+        <aside class="sidebar" id="panelProcess" data-panel="process" style="display:none">
+<div class="timeline">
+
+            <!-- 基础处理 -->
+            <!-- 第 1 步 · 基因长度列（auto / manual / none 三态互斥） -->
+            <div class="panel timeline-card" data-card="autoLen" data-applied="true">
+                <div class="timeline-dot" title="第 1 步 · 始终启用"></div>
+                <div class="ph">基因长度列<span class="q" tabindex="0"
+                    data-tt="选定后该列会自动放到第 2 列，不参与列总和；TPM / FPKM 会自动使用它。&#10;&#10;· 自动识别：按列名（Length / len / 长度）且整列为非负数字自动识别。&#10;· 手动指定：从下拉框中选一列（列名不要求含 Length，但该列内容应是基因长度，单位 bp）。&#10;· 两者互斥：勾选其中一个会自动取消另一个；都不勾则不使用基因长度列。">?</span></div>
+                <!-- 第 1 行：自动识别 -->
+                <div class="flex-row lenmode-row">
+                    <label class="chk"
+                           data-tt="开启后自动识别：列名含 Length / len / 长度（如 Length、Length (bp)、gene length、gene_length、基因长度），且整列都是非负数字。识别结果按列名记忆。">
+                        <input type="checkbox" id="autoLenToggle" checked> 自动识别
+                    </label>
+                </div>
+                <!-- 第 2 行：手动指定（左侧复选 + 右侧下拉） -->
+                <div class="flex-row lenmode-row">
+                    <label class="chk"
+                           data-tt="开启后从下拉框手动选一列作为基因长度列。列名不要求含 Length，但内容应为非负数字。">
+                        <input type="checkbox" id="manualLenToggle"> 手动指定
+                    </label>
+                    <select id="manualLenSel" class="len-sel" hidden></select>
+                </div>
+                <span class="hint" id="autoLenInfo"></span>
+            </div>
+
+            <!-- 第 2 步 · 替换列名（样本名）—— 按需启用 -->
+            <div class="panel timeline-card proc" data-card="rename" data-applied="false">
+                <div class="timeline-dot" title="第 2 步"></div>
+                <div class="ph">替换列名（样本名）</div>
+                <button class="btn btn-small btn-block" id="renameBtn" disabled
+                        data-tt="打开窗口替换样本列名：左列显示当前列名，右列填新列名，留空则保持原名（行名列 / 第 1 列不参与）。应用后表头显示新列名，搜索按新列名匹配；用旧列名搜索也能命中该列，并在该列表头下方以小字注明“原名 … 匹配”。替换以原始列名为键记忆。">替换列名（样本名）…</button>
+                <span class="hint" id="renameInfo"></span>
+            </div>
+
+            <!-- Ensembl → Gene Symbol -->
+            <div class="panel timeline-card proc" id="mapCard" hidden data-card="map" data-applied="false" data-disabled="true">
+                <div class="timeline-dot" title="第 3 步 · 仅 Ensembl 表显示"></div>
+                <div class="ph">Ensembl → Gene Symbol<span class="q" tabindex="0"
+                    data-tt="当前第 1 列行名是 Ensembl Gene ID（ENSG… / ENSMUSG…）。页面按行名前缀自动判断物种（人 / 小鼠），也可用上方下拉框手动指定。&#10;&#10;勾选下方的映射源即可把命中的行名替换成 Gene Symbol：先勾上的算第 1 轮、后勾上的算第 2 轮；每轮只处理“当前行名仍是 Ensembl ID”的行，第 2 轮专门兜第 1 轮没映射上的。&#10;&#10;映射文件由本目录 r/make_symbol_mapping.R 生成，放在 maps/ 下（两列 TSV：ensembl_gene_id ⇥ symbol）；页面需以 http(s):// 方式打开才能读取。&#10;&#10;【保留行名】决定映射命中后行名显示为 Gene Symbol 还是保留 Ensembl ID（默认 Symbol）。表格里没有基因长度列时建议选 Ensembl ID：基因长度映射（r/make_gene_length_mapping.R 生成 maps/genelength*.tsv，两列 TSV：ensembl_gene_id ⇥ gene_length）以 Ensembl ID 为键，保留 ID 才查得到表。"
+                    >?</span></div>
+                <div class="map-species-row">
+                    <span class="lbl" data-tt="按行名前缀自动识别：ENSG… = 人，ENSMUSG… = 小鼠。识别错误时可在此手动指定；选“自动识别”后每次载入数据都会重新判断。">物种</span>
+                    <select id="speciesSel" disabled>
+                        <option value="auto" selected>自动识别</option>
+                        <option value="human">人（Human，ENSG…）</option>
+                        <option value="mouse">小鼠（Mouse，ENSMUSG…）</option>
+                    </select>
+                    <span class="hint" id="speciesInfo"></span>
+                </div>
+                <!-- 保留行名：映射命中后行名用 Gene Symbol 还是保留 Ensembl ID -->
+                <div class="map-species-row">
+                    <span class="lbl" data-tt="映射源命中后，行名保留哪一个：&#10;· Gene Symbol（默认）：命中行显示 Symbol，未命中行保留 Ensembl ID；同一 Symbol 对应多个 ID 时显示为“Symbol (ID)”。&#10;· Ensembl ID：所有行一律保留原始 ENSG/ENSMUSG，不替换。&#10;&#10;建议：表格里没有基因长度列（要做 TPM / FPKM）时选 Ensembl ID —— 基因长度映射文件以 Ensembl ID 为键。">保留行名</span>
+                    <select id="nameKeepSel" disabled>
+                        <option value="symbol" selected>Gene Symbol</option>
+                        <option value="ens">Ensembl ID</option>
+                    </select>
+                    <span class="hint" id="nameKeepInfo"></span>
+                </div>
+                <label class="chk map-row">
+                    <input type="checkbox" id="mapMartToggle" disabled>
+                    <span class="map-name" id="martName">biomaRt（Mart）</span><span class="round-no" id="martNo"></span><span class="hit-no" id="martHit" title="本轮匹配到并已替换为 Gene Symbol 的行数"></span>
+                </label>
+                <label class="chk map-row">
+                    <input type="checkbox" id="mapOrgdbToggle" disabled>
+                    <span class="map-name" id="orgdbName">org.*.eg.db</span><span class="round-no" id="orgdbNo"></span><span class="hit-no" id="orgdbHit" title="本轮匹配到并已替换为 Gene Symbol 的行数"></span>
+                </label>
+                <div class="map-info" id="mapInfoTxt"></div>
+            </div>
+
+            <!-- 表达量换算 CPM / TPM / FPKM -->
+            <div class="panel timeline-card proc" id="normCard" hidden data-card="norm" data-applied="false">
+                <div class="timeline-dot" title="第 4 步 · 表达量换算"></div>
+                <div class="ph">表达量换算（CPM / TPM / FPKM）<span class="q" tabindex="0"
+                    data-tt="换算只改样本（计数）列；行名列与基因长度列保持原值。&#10;&#10;分母（库大小 / 转录本总量）始终用全部基因行（含全 0 行与低表达行）：全 0 行计数为 0，不贡献任何库大小；低表达行也是真实文库读数，若先剔除会让各样本归一化分母偏小、数值系统性偏高，故不建议在换算前过滤。若只想查看有表达的基因，请勾选下方【隐藏低表达行】做展示过滤即可（不影响已换算的数据与下载）。&#10;&#10;CPM = count ÷ 本样本全部 count 之和 × 10⁶。只消除测序深度差异，不校正基因长度。&#10;TPM = 该基因每千碱基读数 ÷ 本样本全部每千碱基读数之和 × 10⁶&#10;FPKM = count ÷（基因长度/1000）÷（本样本总 count/10⁶）"
+                    >?</span></div>
+                <div class="flex-row">
+                    <label class="chk" data-tt="保持原始 count 计数，不做任何换算"><input type="radio" name="normKind" id="normRaw" value="raw" checked> 原始计数</label>
+                    <label class="chk" data-tt="counts per million：count ÷ 本样本总 count × 10⁶。只消除测序深度差异，不需要长度列。"><input type="radio" name="normKind" id="normCpm" value="cpm"> CPM</label>
+                    <label class="chk" data-tt="transcripts per million：先按转录本长度折算再归一到每百万（样本内 TPM 之和 ≈ 10⁶）。需要基因长度列。"><input type="radio" name="normKind" id="normTpm" value="tpm"> TPM</label>
+                    <label class="chk" data-tt="fragments per kilobase per million：count ÷（长度/1000）÷（本样本总 count/10⁶）。需要基因长度列。"><input type="radio" name="normKind" id="normFpkm" value="fpkm"> FPKM</label>
+                </div>
+                <!-- 隐藏低表达行（视图过滤，不参与换算；换算后阈值按当前显示数值判断） -->
+                <div class="lowrow">
+                    <div class="flex-row">
+                        <label class="chk"
+                               data-tt="把“所有样本（计数）列都不超过右侧数值”的行隐藏。默认 0 = 只去掉整行全为 0（未表达）的基因；阈值调大可进一步滤掉极低表达 —— 只要任一样本计数超过阈值就保留。基因长度列不参与判断。换算为 CPM / TPM / FPKM 后阈值按换算值判断（例如只保留 ≥1 CPM 的行可输入 1）。">
+                            <input type="checkbox" id="lowExprToggle"> 隐藏低表达行
+                        </label>
+                        <span class="hint" id="lowExprInfo"></span>
+                    </div>
+                    <div class="minrow">
+                        <span class="lbl" data-tt="去除“所有样本列都 ≤ 此值”的行。默认 0 = 去掉整行全为 0（未表达）的行；对 row counts 想进一步滤掉极低表达可试 1 / 5 / 10（值越大滤掉越多）。基因长度列（Length 等）不参与判断。换算为 CPM / TPM / FPKM 后此处按换算后的数值过滤。">各样本列计数都 ≤</span>
+                        <input type="number" class="num-in" id="lowExprVal" value="0" min="0" step="1" disabled>
+                        <span class="lbl">的行隐藏</span>
+                    </div>
+                </div>
+                <div class="map-status" id="normStatusTxt"></div>
+                <div class="map-info" id="normInfoTxt"></div>
+            </div>
+
+            <!-- 统计概览（Tab 2） -->
+            <div class="panel timeline-card" id="statsCardProcess" hidden data-card="stats" data-applied="false">
+                <div class="timeline-dot" title="数据已就绪"></div>
+                <div class="ph">统计概览</div>
+                <div class="stat-grid">
+                    <div class="stat"><div class="k">数据行数</div><div class="v" id="statDataRowsProcess">-</div></div>
+                    <div class="stat"><div class="k">列数</div><div class="v" id="statColsProcess">-</div></div>
+                    <div class="stat"><div class="k">单元格总数</div><div class="v" id="statCellsProcess">-</div></div>
+                </div>
+            </div>
+
+            </div><!-- /.timeline -->
+
+            <div class="s-foot">
+                CountPal · © 2026 WEI Shengnan
+            </div>
+        </aside>
+        <aside class="sidebar active" id="panelAnalysis" data-panel="analysis">
+<div class="timeline">
+
+            <!-- 样本筛选 -->
+            <div class="panel timeline-card proc filter-card" data-card="sample" data-default-mode="check" data-applied="false" data-paste-summary="个未在数据中找到">
+                <div class="timeline-dot" title="第 1 步 · 样本"></div>
+                <!-- 标题 + 右上角录入方式小开关 -->
+                <div class="ph-row">
+                    <div class="ph">样本筛选<span class="q" tabindex="0"
+                        data-tt="按需保留要参与分析 / 绘图的样本列。取消勾选的列同时从主表与热图中移除（行名 / 基因长度列始终保留）。&#10;&#10;两种方式任选其一（卡片右上角小开关切换）：&#10;  · 粘贴：在文本框里粘贴样本名（每行一个，或用 逗号 / 空格 / Tab / 换行 分隔），点【应用】或失焦后自动生效&#10;  · 勾选：直接勾选 / 取消要保留的列（顶部搜索框可过滤，工具栏提供全选 / 全不选 / 反选）&#10;&#10;大小写不敏感；不存在的样本名不会报错，只会在卡片底部小提示里列出。&#10;&#10;全选 = 不过滤；与 Tab 2 的【替换列名】叠加显示新列名；样本筛选只在当前 session 生效，重新加载数据后恢复默认（全选）。">?</span></div>
+                    <div class="mode-spacer"></div>
+                    <div class="filter-mode" role="tablist" aria-label="样本录入方式">
+                        <button type="button" class="mode-opt"            data-mode="paste" role="tab" aria-selected="false">粘贴</button>
+                        <button type="button" class="mode-opt is-active" data-mode="check" role="tab" aria-selected="true">勾选</button>
+                    </div>
+                </div>
+                <p class="filter-desc">只保留要参与分析与绘图的样本列；行名 / 基因长度列始终保留。</p>
+                <!-- 粘贴面板 -->
+                <div class="filter-pane" data-pane="paste" hidden>
+                    <textarea id="sampleListText" rows="3" class="filter-text" spellcheck="false"
+                              placeholder="每行一个样本名；分隔符混用均合法（逗号 / ， / 空格 / Tab / 换行）：&#10;WT_1&#10;WT_2 KO_1 KO_2&#10;TreatA, TreatB &#10;粘贴后再点【应用】或失焦即可"
+                              title="粘贴样本名：每行一个，或用 逗号 / 全角逗号 / 空格 / Tab / 换行 分隔"></textarea>
+                </div>
+                <!-- 勾选面板（默认显示） -->
+                <div class="filter-pane" data-pane="check">
+                    <div class="filter-check-toolbar">
+                        <input type="text" id="sampleSearch" class="filter-search"
+                               placeholder="搜索样本名（实时过滤）" spellcheck="false" autocomplete="off">
+                        <button type="button" class="filter-tool-btn" data-tool-act="all"  title="勾选当前可见的全部样本列">全选</button>
+                        <button type="button" class="filter-tool-btn" data-tool-act="none" title="取消勾选当前可见的全部样本列">全不选</button>
+                        <button type="button" class="filter-tool-btn" data-tool-act="inv"  title="把当前可见样本列的勾选状态取反">反选</button>
+                    </div>
+                    <div class="filter-check" id="sampleList" title="取消勾选 = 该列从主表与热图中移除"></div>
+                </div>
+                <!-- 公共操作条 -->
+                <div class="filter-actions">
+                    <button class="btn btn-small btn-primary" id="sampleApplyBtn" title="应用当前面板的录入（粘贴内容 或 勾选结果）">应用</button>
+                    <button class="btn btn-small" id="sampleClearBtn" title="清空筛选，恢复默认（全选）">清空</button>
+                    <span class="spacer"></span>
+                    <span class="filter-count" id="sampleCount">0 / 0 列</span>
+                </div>
+                <!-- 底部小提示（找不到的项等） -->
+                <div class="filter-notice" id="sampleNotice" hidden></div>
+            </div>
+
+            <!-- GOI 筛选（感兴趣基因列表） -->
+            <div class="panel timeline-card proc filter-card" data-card="goi" data-default-mode="paste" data-applied="false" data-paste-summary="个未在数据中找到">
+                <div class="timeline-dot" title="第 2 步 · GOI"></div>
+                <!-- 标题 + 右上角录入方式小开关 -->
+                <div class="ph-row">
+                    <div class="ph">GOI 筛选（感兴趣基因）<span class="q" tabindex="0"
+                        data-tt="粘贴感兴趣基因（GOI）列表，只显示这些基因对应的行，未命中行被隐藏。&#10;&#10;两种方式任选其一（卡片右上角小开关切换）：&#10;  · 粘贴：在文本框里粘贴基因名（每行一个，或用 逗号 / 全角逗号 / 空格 / Tab / 换行 分隔），点【应用】或失焦后自动生效&#10;  · 勾选：直接勾选数据中已有的行名（顶部搜索框可过滤，工具栏提供全选 / 全不选 / 反选）&#10;&#10;分隔符混用都合法，也支持 R 风格写法：&#10;  · &quot;GENE1&quot;,&quot;GENE2&quot;&#10;  · (&quot;GENE1&quot;,&quot;GENE2&quot;)&#10;  · c(&quot;GENE1&quot;,&quot;GENE2&quot;)&#10;&#10;名称匹配依次尝试三种方式：&#10;  · 忽略大小写：cd274 = CD274&#10;  · 忽略横杠 / 空格 / 下划线：PD-L1 = PDL1 = pdl 1，IL-6 = IL6&#10;  · 别名对照表：PDL1 = CD274（PD-L1、B7-H1…），OCT4 = POU5F1，CD105 = ENG，CD90 = THY1，CD73 = NT5E&#10;    对照表在 js/countpal-gene-aliases.js，可自行增删；两个方向都能搜到（输别名找到官方符号，反之亦然）&#10;&#10;大小写不敏感；不存在的基因不会报错，只会在卡片底部小提示里列出。&#10;&#10;与样本筛选叠加：先做样本筛选，再做 GOI 筛选。&#10;&#10;清空 GOI 列表 = 不过滤。">?</span></div>
+                    <div class="mode-spacer"></div>
+                    <div class="filter-mode" role="tablist" aria-label="GOI 录入方式">
+                        <button type="button" class="mode-opt is-active" data-mode="paste" role="tab" aria-selected="true">粘贴</button>
+                        <button type="button" class="mode-opt"            data-mode="check" role="tab" aria-selected="false">勾选</button>
+                    </div>
+                </div>
+                <p class="filter-desc">只保留感兴趣的基因对应的行；支持 R 风格列表写法（c(&quot;A&quot;,&quot;B&quot;)），并自动匹配别名与带杠写法（PD-L1 ≈ PDL1 ≈ CD274）；允许粘贴数据中不存在的项（仅提示，不报错）。</p>
+                <!-- 粘贴面板（默认显示） -->
+                <div class="filter-pane" data-pane="paste">
+                    <textarea id="goiText" rows="4" class="filter-text" spellcheck="false"
+                              placeholder="每行一个 GOI；分隔符混用均合法（逗号 / ， / 空格 / Tab / 换行）：&#10;BRCA1&#10;TP53&#10;EGFR, MYC&#10;GATA1 GATA2 GATA3&#10;也支持 R 写法：c(&quot;PDL1&quot;,&quot;IL-6&quot;)&#10;粘贴后再点【应用】或失焦即可"
+                              title="粘贴感兴趣基因：每行一个，或用 逗号 / 全角逗号 / 空格 / Tab / 换行 分隔；也支持 R 风格写法 c(&quot;A&quot;,&quot;B&quot;)"></textarea>
+                </div>
+                <!-- 勾选面板 -->
+                <div class="filter-pane" data-pane="check" hidden>
+                    <div class="filter-check-toolbar">
+                        <input type="text" id="goiListSearch" class="filter-search"
+                               placeholder="搜索基因名（实时过滤）" spellcheck="false" autocomplete="off">
+                        <button type="button" class="filter-tool-btn" data-tool-act="all"  title="勾选当前可见的全部基因行">全选</button>
+                        <button type="button" class="filter-tool-btn" data-tool-act="none" title="取消勾选当前可见的全部基因行">全不选</button>
+                        <button type="button" class="filter-tool-btn" data-tool-act="inv"  title="把当前可见基因行的勾选状态取反">反选</button>
+                    </div>
+                    <div class="filter-check" id="goiList" title="勾选 / 取消会与粘贴面板双向同步"></div>
+                </div>
+                <!-- 公共操作条 -->
+                <div class="filter-actions">
+                    <button class="btn btn-small btn-primary" id="goiApplyBtn" title="应用当前面板的录入（粘贴内容 或 勾选结果）">应用</button>
+                    <button class="btn btn-small" id="goiClearBtn" title="清空 GOI 列表 = 不过滤">清空</button>
+                    <span class="spacer"></span>
+                    <span class="filter-count" id="goiInfo">未启用</span>
+                </div>
+                <!-- 底部小提示（找不到的项等） -->
+                <div class="filter-notice" id="goiNotice" hidden></div>
+            </div>
+
+            <!-- 未来新增分析功能预留 -->
+            <div class="panel timeline-card proc future-panel" data-card="future" data-applied="false" data-disabled="true">
+                <div class="timeline-dot" title="第 3+ 步 · 预留扩展"></div>
+                <div class="ph">预留 · 未来新增分析功能</div>
+                <p class="proc-desc">
+                    此处预留后续扩展位 —— 拟支持（按当前实现排序）：<br>
+                    · 差异表达分析（DESeq2 / edgeR 风格）<br>
+                    · 富集分析（GO / KEGG）<br>
+                    · 样本相关性 / PCA / t-SNE<br>
+                    · 自定义公式与衍生指标
+                </p>
+                <p class="proc-desc sub-hint" data-i18n="analysis.futureHint">扩展将以独立 JS 文件（<code>countpal-analysis.js</code>）累加，不影响现有逻辑。</p>
+            </div>
+
+            <!-- 统计概览（Tab 3） -->
+            <div class="panel timeline-card" id="statsCardAnalysis" hidden data-card="stats" data-applied="false">
+                <div class="timeline-dot" title="数据已就绪"></div>
+                <div class="ph">统计概览</div>
+                <div class="stat-grid">
+                    <div class="stat"><div class="k">数据行数</div><div class="v" id="statDataRowsAnalysis">-</div></div>
+                    <div class="stat"><div class="k">列数</div><div class="v" id="statColsAnalysis">-</div></div>
+                    <div class="stat"><div class="k">单元格总数</div><div class="v" id="statCellsAnalysis">-</div></div>
+                </div>
+            </div>
+
+            </div><!-- /.timeline -->
+
+            <div class="s-foot">
+                CountPal · © 2026 WEI Shengnan
+            </div>
+        </aside>
+        <aside class="sidebar" id="panelPlot" data-panel="plot" style="display:none">
+<div class="timeline">
+
+            <!-- ===== 1. 数据参数 ===== -->
+            <div class="panel timeline-card" data-card="heatmapData" data-applied="false">
+                <div class="timeline-dot" title="数据参数"></div>
+                <div class="ph">数据参数</div>
+                <!-- log 变换（独立一行，常用开关） -->
+                <label class="chk" title="对数值做 log₂(x + 1) 变换后再上色；右偏数据更易看出强弱"><input type="checkbox" id="hmLog" checked> log₂(x + 1) 变换</label>
+                <!-- 归一化：3 选 1 紧凑布局 -->
+                <div class="flex-row">
+                    <span class="lbl">归一化</span>
+                    <label class="chk" title="把每行减去行均值并除以行标准差（z-score），便于比较同一基因在样本间的相对强弱">
+                        <input type="radio" name="hmNorm" id="hmNormZ" value="z" checked> z-score
+                    </label>
+                    <label class="chk" title="把每行最小值映射为 0，最大值映射为 1（min-max）">
+                        <input type="radio" name="hmNorm" id="hmNorm01" value="01"> 0-1
+                    </label>
+                    <label class="chk" title="不归一化，按原值大小上色">
+                        <input type="radio" name="hmNorm" id="hmNormNone" value="none"> 无
+                    </label>
+                </div>
+                <!-- 排序：2 个紧凑复选框 -->
+                <div class="flex-row">
+                    <span class="lbl">排序</span>
+                    <label class="chk" title="按总表达量（各行之和）排序，热值高的行靠近顶部；关闭 = 按当前主表顺序">
+                        <input type="checkbox" id="hmSortRows" checked> 按行总表达量
+                    </label>
+                    <label class="chk" title="按总表达量（各列之和）排序，热值高的列排在前面；关闭 = 保持 Tab3 里从左到右的顺序（与「列顺序调整」的「顺序来源」联动）">
+                        <input type="checkbox" id="hmSortCols"> 按列总表达量
+                    </label>
+                </div>
+                <span class="hint" id="hmInfo"></span>
+            </div>
+
+            <!-- ===== 2. 格子尺寸 & 边框 ===== -->
+            <div class="panel timeline-card" data-card="heatmapCellSize" data-applied="true">
+                <div class="timeline-dot" title="格子尺寸 & 边框"></div>
+                <div class="ph">格子尺寸 & 边框<span class="q" tabindex="0"
+                    data-tt="热图主体（格子）的宽与高可分别调节；基因很多时可把格子高压到 1px 显示成细条。&#10;&#10;边框：格子之间的细线，可选颜色与粗细。">?</span></div>
+                <!-- 格子宽 / 高：各占一行，确保 range 滑杆有足够空间 -->
+                <div class="flex-row">
+                    <span class="lbl">格子宽</span>
+                    <input type="range" id="hmCellW" min="6" max="60" step="1" value="18">
+                    <span class="lbl mono" id="hmCellWVal">18</span>
+                </div>
+                <div class="flex-row">
+                    <span class="lbl">格子高</span>
+                    <input type="range" id="hmCellH" min="1" max="60" step="1" value="18">
+                    <span class="lbl mono" id="hmCellHVal">18</span>
+                </div>
+                <!-- 边框：复选框 + 颜色 + 粗细 同行 -->
+                <div class="flex-row">
+                    <label class="chk" title="是否显示格子之间的细线"><input type="checkbox" id="hmCellBorderOn" checked> 边框</label>
+                    <input type="color" id="hmCellBorderColor" value="#cbd5e1" title="边框颜色">
+                    <span class="lbl">粗细</span>
+                    <input type="number" class="num-in" id="hmCellBorderW" value="1" min="0" max="4" step="0.5">
+                </div>
+            </div>
+
+            <!-- ===== 3. Gradient ===== -->
+            <div class="panel timeline-card" data-card="heatmapGradient" data-applied="true">
+                <div class="timeline-dot" title="Gradient"></div>
+                <div class="ph">Gradient<span class="q" tabindex="0"
+                    data-tt="低-中-高三色线性插值（按 z-score 或原始值范围映射）。&#10;&#10;色卡：内置 12 种论文常见配色（RdBu/viridis/magma/plasma/inferno/RdYlBu/PiYG/BrBG/PuOr/GnBu/YlOrRd/Greys），选 Custom 时才显示三色配色。&#10;&#10;位置：右 / 下 / 左 / 上 / 不显示；尺寸可调（宽 / 长）。">?</span></div>
+                <!-- 色卡（独立一行，每个 option 左侧带 80px 渐变预览条） -->
+                <div class="flex-row">
+                    <span class="lbl" title="选择色卡；选 Custom 时下方弹出三色配色">色卡</span>
+                    <select id="hmGradPalette" title="选择 gradient 色卡；选 Custom 时才显示三色配色">
+                        <option value="custom" data-palette="custom">Custom（自定义三色）</option>
+                        <optgroup label="—— Diverging（双向，适合 z-score）——">
+                            <option value="RdBu" data-palette="RdBu" selected>RdBu（红-蓝，pheatmap 默认）</option>
+                            <option value="RdYlBu" data-palette="RdYlBu">RdYlBu（红-黄-蓝）</option>
+                            <option value="PiYG" data-palette="PiYG">PiYG（粉-绿）</option>
+                            <option value="BrBG" data-palette="BrBG">BrBG（棕-棕绿）</option>
+                            <option value="PuOr" data-palette="PuOr">PuOr（紫-橙）</option>
+                        </optgroup>
+                        <optgroup label="—— Sequential（顺序，perceptually uniform）——">
+                            <option value="viridis" data-palette="viridis">viridis（紫-绿-黄，matplotlib 默认）</option>
+                            <option value="magma" data-palette="magma">magma（黑-紫-黄）</option>
+                            <option value="plasma" data-palette="plasma">plasma（紫-粉-黄）</option>
+                            <option value="inferno" data-palette="inferno">inferno（黑-红-黄）</option>
+                            <option value="GnBu" data-palette="GnBu">GnBu（白-青-蓝）</option>
+                            <option value="YlOrRd" data-palette="YlOrRd">YlOrRd（黄-橙-红）</option>
+                            <option value="Greys" data-palette="Greys">Greys（灰度）</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <!-- 三色（独立一行，仅在 Custom 时显示） -->
+                <div class="flex-row" id="hmGradCustomBox" hidden>
+                    <span class="lbl" title="低-中-高三色（仅 Custom 时可调）">三色</span>
+                    <input type="color" id="hmGradLow" value="#2563eb" title="低值色">
+                    <input type="color" id="hmGradMid" value="#ffffff" title="中值色">
+                    <input type="color" id="hmGradHigh" value="#dc2626" title="高值色">
+                </div>
+                <!-- 位置（独立一行，select 完整显示） -->
+                <div class="flex-row">
+                    <span class="lbl">位置</span>
+                    <select id="hmGradPos">
+                        <option value="right" selected>右</option>
+                        <option value="bottom">下</option>
+                        <option value="left">左</option>
+                        <option value="top">上</option>
+                        <option value="none">不显示</option>
+                    </select>
+                </div>
+                <!-- 宽 + 长（同行，2 个数字输入） -->
+                <div class="flex-row">
+                    <span class="lbl" data-tt="gradient 条的「宽度」：垂直条 = 水平宽度，水平条 = 垂直厚度。0 = 默认 12px。">宽</span>
+                    <input type="number" class="num-in" id="hmGradW" value="12" min="0" max="60" step="1" placeholder="0=默认12"
+                           title="gradient 条宽度（垂直条 = 水平宽度，水平条 = 垂直厚度）；0 = 默认 12px">
+                    <span class="lbl" data-tt="gradient 条的「长度」：垂直条 = 沿热图高度方向的条长，水平条 = 沿热图宽度方向的条长。0 = 自动 = 与矩阵对应维度等长。">长</span>
+                    <input type="number" class="num-in" id="hmGradH" value="0" min="0" max="300" step="1" placeholder="0=自动"
+                           title="gradient 条长度（垂直条 = 沿热图高度，水平条 = 沿热图宽度）；0 = 自动 = 与矩阵对应维度等长">
+                </div>
+            </div>
+
+            <!-- ===== 4. 列名 ===== -->
+            <div class="panel timeline-card" data-card="heatmapColLabels" data-applied="true">
+                <div class="timeline-dot" title="列名"></div>
+                <div class="ph">列名<span class="q" tabindex="0"
+                    data-tt="是否显示每列（样本）的名字，及其位置（上 / 下）。">?</span></div>
+                <div class="flex-row">
+                    <label class="chk" title="是否显示每列（样本）的名字"><input type="checkbox" id="hmColLabelsOn" checked> 显示列名</label>
+                    <span class="lbl">位置</span>
+                    <select id="hmColLabelsPos">
+                        <option value="top" selected>上</option>
+                        <option value="bottom">下</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ===== 3. 行名 ===== -->
+            <div class="panel timeline-card" data-card="heatmapRowLabels" data-applied="true">
+                <div class="timeline-dot" title="行名"></div>
+                <div class="ph">行名<span class="q" tabindex="0"
+                    data-tt="三种显示方式：&#10;· 全部：所有行都显示名字。&#10;· 全部不显示：纯格子矩阵。&#10;· 聚类树引出：只把粘贴/输入的名字用引出线引到对应行；其余行不显示名字。&#10;&#10;无论哪种方式，都可选择位置在主矩形的「左」或「右」。">?</span></div>
+                <!-- 方式（独立一行，select 完整显示「聚类树引出」） -->
+                <div class="flex-row">
+                    <span class="lbl">方式</span>
+                    <select id="hmRowLabelsMode">
+                        <option value="all" selected>全部</option>
+                        <option value="none">全部不显示</option>
+                        <option value="ident">聚类树引出</option>
+                    </select>
+                </div>
+                <!-- 位置（独立一行） -->
+                <div class="flex-row">
+                    <span class="lbl">位置</span>
+                    <select id="hmRowLabelsSide">
+                        <option value="left" selected>左</option>
+                        <option value="right">右</option>
+                    </select>
+                </div>
+                <div class="ident-area" id="hmRowIdentBox" hidden>
+                    <textarea id="hmRowIdentText" rows="3" placeholder="每行一个基因名（也支持英文逗号 / 空格分隔）…"></textarea>
+                    <span class="hint" id="hmRowIdentInfo"></span>
+                </div>
+            </div>
+
+            <!-- ===== 4. 聚类 ===== -->
+            <div class="panel timeline-card" data-card="heatmapCluster" data-applied="true">
+                <div class="timeline-dot" title="聚类"></div>
+                <div class="ph">聚类<span class="q" tabindex="0"
+                    data-tt="对行 / 列分别做真实层次聚类：在 z-score 后的矩阵上算 1-Pearson 距离，average linkage 聚类，输出真实树状分支。&#10;&#10;· 行聚类：按基因模式重排行；列聚类：按样本模式重排列。&#10;· 聚类树（树状分支）：行 / 列各自独立开关、位置（左/右 或 上/下）、占据的边距宽度、可调线宽；可放在行/列名同侧或对侧，绘制时由内向外自动避让。&#10;· 绘制顺序：从热图主体向外逐元素绘制，先聚类树，再行/列名，再聚类树引出线，再 gradient。">?</span></div>
+
+                <!-- 行聚类：每行一个控件，label 固定宽度左对齐 -->
+                <div class="cluster-section" data-side="row">
+                    <div class="cluster-section-title">行聚类</div>
+                    <div class="ctl-toggles">
+                        <label class="chk" title="在 z-score 矩阵上做 1-Pearson + average linkage 层次聚类；与「按总表达量排序」互斥时聚类优先"><input type="checkbox" id="hmClusterRows"> 启用聚类</label>
+                        <label class="chk" title="是否绘制行聚类的真实树状分支"><input type="checkbox" id="hmRowClusterIdentOn" checked> 显示聚类树</label>
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">位置</span>
+                        <select id="hmRowClusterIdentPos" title="行聚类树放在主矩形的哪一侧（左 / 右）">
+                            <option value="left" selected>左</option>
+                            <option value="right">右</option>
+                        </select>
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">宽度</span>
+                        <input type="number" class="num-in" id="hmRowClusterIdentW" value="40" min="20" max="200" step="2"
+                               title="行聚类树占据的横向宽度（CSS px）">
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">线宽</span>
+                        <input type="number" class="num-in" id="hmRowClusterIdentThick" value="1" min="0.5" max="6" step="0.5"
+                               title="行聚类树描边粗细（CSS px）">
+                    </div>
+                    <!-- 仅在「行聚类树 + 行名（all 模式） + 同侧」都满足时显示 -->
+                    <div class="ctl-check" id="hmRowClusterOutsideLabelsBox" hidden>
+                        <label class="chk" title="把行聚类树移到行名的更外侧（默认聚类树紧贴主体；勾选后行名紧贴主体）"><input type="checkbox" id="hmRowClusterOutsideLabels"> 聚类树放在行名外侧</label>
+                    </div>
+                </div>
+
+                <!-- 列聚类：每行一个控件 -->
+                <div class="cluster-section" data-side="col">
+                    <div class="cluster-section-title">列聚类</div>
+                    <div class="ctl-toggles">
+                        <label class="chk" title="在 z-score 矩阵上做 1-Pearson + average linkage 层次聚类；与「按总表达量排序」互斥时聚类优先"><input type="checkbox" id="hmClusterCols"> 启用聚类</label>
+                        <label class="chk" title="是否绘制列聚类的真实树状分支"><input type="checkbox" id="hmColClusterIdentOn" checked> 显示聚类树</label>
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">位置</span>
+                        <select id="hmColClusterIdentPos" title="列聚类树放在主矩形的哪一侧（上 / 下）">
+                            <option value="top" selected>上</option>
+                            <option value="bottom">下</option>
+                        </select>
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">高度</span>
+                        <input type="number" class="num-in" id="hmColClusterIdentH" value="40" min="20" max="200" step="2"
+                               title="列聚类树占据的纵向高度（CSS px）">
+                    </div>
+                    <div class="ctl-row">
+                        <span class="lbl">线宽</span>
+                        <input type="number" class="num-in" id="hmColClusterIdentThick" value="1" min="0.5" max="6" step="0.5"
+                               title="列聚类树描边粗细（CSS px）">
+                    </div>
+                    <!-- 仅在「列聚类树 + 列名 + 同侧」都满足时显示 -->
+                    <div class="ctl-check" id="hmColClusterOutsideLabelsBox" hidden>
+                        <label class="chk" title="把列聚类树移到列名的更外侧（默认聚类树紧贴主体；勾选后列名紧贴主体）"><input type="checkbox" id="hmColClusterOutsideLabels"> 聚类树放在列名外侧</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 5. 行顺序调整（拖拽调序；开启行聚类时自动隐藏） ===== -->
+            <div class="panel timeline-card" data-card="heatmapRowOrder" data-applied="true" id="hmRowOrderCard">
+                <div class="timeline-dot" title="行顺序调整"></div>
+                <div class="ph">行顺序调整<span class="q" tabindex="0"
+                    data-tt="调整热图里各行的先后顺序。&#10;&#10;· 开启「行聚类」时本卡片会自动隐藏（此时顺序由聚类决定）；取消勾选行聚类后卡片重新出现。&#10;&#10;· 顺序来源：原始顺序 = Tab3 里 GOI 的命中顺序；按总表达量 = 总表达量高的行排在前面；手动拖拽 = 直接拖动下面的列表。&#10;&#10;· 按住列表项拖动即可重新排序，松手后热图立即更新。">?</span></div>
+                <div class="flex-row">
+                    <span class="lbl">顺序来源</span>
+                    <select id="hmRowOrderMode" title="行的顺序来源">
+                        <option value="orig">原始顺序（Tab3）</option>
+                        <option value="sum" selected>按总表达量</option>
+                        <option value="manual">手动拖拽</option>
+                    </select>
+                    <button class="btn btn-small" id="hmRowOrderReset" title="丢弃手动顺序，回到 Tab3 的原始顺序">重置</button>
+                </div>
+                <div class="order-list" id="hmRowOrderList"></div>
+                <span class="hint" id="hmRowOrderInfo"></span>
+            </div>
+
+            <!-- ===== 6. 列顺序调整（拖拽调序；开启列聚类时自动隐藏） ===== -->
+            <div class="panel timeline-card" data-card="heatmapColOrder" data-applied="true" id="hmColOrderCard">
+                <div class="timeline-dot" title="列顺序调整"></div>
+                <div class="ph">列顺序调整<span class="q" tabindex="0"
+                    data-tt="调整热图里各列（样本）的先后顺序。&#10;&#10;· 开启「列聚类」时本卡片会自动隐藏（此时顺序由聚类决定）；取消勾选列聚类后卡片重新出现。&#10;&#10;· 顺序来源：原始顺序 = Tab3 表格里从左到右的顺序；按总表达量 = 总表达量高的列排在前面；手动拖拽 = 直接拖动下面的列表。&#10;&#10;· 按住列表项拖动即可重新排序，松手后热图立即更新。">?</span></div>
+                <div class="flex-row">
+                    <span class="lbl">顺序来源</span>
+                    <select id="hmColOrderMode" title="列的顺序来源">
+                        <option value="orig" selected>原始顺序（Tab3）</option>
+                        <option value="sum">按总表达量</option>
+                        <option value="manual">手动拖拽</option>
+                    </select>
+                    <button class="btn btn-small" id="hmColOrderReset" title="丢弃手动顺序，回到 Tab3 从左到右的顺序">重置</button>
+                </div>
+                <div class="order-list" id="hmColOrderList"></div>
+                <span class="hint" id="hmColOrderInfo"></span>
+            </div>
+
+            <!-- ===== 7. 下载 ===== -->
+            <div class="panel timeline-card" data-card="heatmapDownload" data-applied="true">
+                <div class="timeline-dot" title="下载"></div>
+                <div class="ph">下载<span class="q" tabindex="0"
+                    data-tt="把当前热图按指定 DPI 重新渲染到离屏 canvas，再 toDataURL 输出 PNG；DPI 默认 300（出版级印刷质量）。&#10;&#10;下载图像与屏幕显示布局完全一致（行名 / 列名 / gradient / 聚类树 / 树状分支 / 边框），但像素总量会按 DPI 缩放。">?</span></div>
+                <div class="flex-row">
+                    <span class="lbl">DPI</span>
+                    <input type="number" class="num-in" id="hmDownloadDpi" value="300" min="72" max="600" step="50">
+                    <button class="btn btn-small" id="hmDrawBtn" title="按当前参数重绘热图">重绘</button>
+                </div>
+                <button class="btn btn-block btn-primary" id="hmDownloadBtn" title="按指定 DPI 把当前热图保存为 PNG">下载 PNG</button>
+            </div>
+
+            </div><!-- /.timeline -->
+
+            <div class="s-foot">
+                CountPal · © 2026 WEI Shengnan
+            </div>
+        </aside>
+
+        <!-- ============ 主区 ============ -->
+        <main class="main" id="main">
+        <div class="main-edit" id="mainEdit" hidden>
+<!-- 类 Excel 菜单栏 -->
+                <div class="edit-menubar">
+                    <button class="btn btn-menu" id="editSearchBtn" title="搜索（Ctrl+F）">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        查找
+                    </button>
+                    <span class="edit-bar-sep"></span>
+                    <button class="btn btn-menu" id="editDelEmptyBtn" title="删除空行">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M14 2v5h5M8 15l2 2 4-4"/>
+                        </svg>
+                        删空行
+                    </button>
+                    <button class="btn btn-menu" id="editDedupBtn" title="删除重复行名">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                        </svg>
+                        去重
+                    </button>
+                    <button class="btn btn-menu" id="editTrimBtn" title="去首尾空格">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        去空格
+                    </button>
+                    <span class="edit-bar-sep"></span>
+                    <button class="btn btn-menu" id="editFindSuspectBtn" title="查找疑似解析失败的行（单元格数与期望列数不一致）">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9"  x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        找异常行
+                    </button>
+                    <svg class="scan-donut" id="suspectDonut" viewBox="0 0 36 36" hidden aria-hidden="true">
+                        <circle class="scan-donut-bg" cx="18" cy="18" r="15.5"/>
+                        <circle class="scan-donut-fg" cx="18" cy="18" r="15.5"/>
+                    </svg>
+                    <span class="spacer"></span>
+                    <span class="hint" id="editMenuHint">Ctrl+F 查找 · 双击列名编辑 · 右键菜单操作</span>
+                </div>
+                <!-- jspreadsheet 容器 -->
+                <div id="spreadsheet" class="spreadsheet-container"></div>
+                <div class="eg-statusbar">
+                    <span id="egStatusLeft"></span>
+                    <span class="spacer"></span>
+                    <span id="editStatus"></span>
+                </div>
+                <!-- 未加载数据时的空状态 -->
+                <div class="edit-empty" id="editEmpty">
+                    <div class="empty-box">
+                        <div class="empty-title">表格编辑器</div>
+                        <p>当前未加载数据。请在左侧【数据源】选择：</p>
+                        <ul>
+                            <li>【打开文件…】上传 CSV / TSV</li>
+                            <li>【加载 URL】载入服务器上的 CSV</li>
+                        </ul>
+                        <p class="sub">也可以直接把 CSV 拖到本窗口任意位置打开。</p>
+                    </div>
+                </div>
+                <!-- 搜索对话框（浮动窗口） -->
+                <div class="search-dialog" id="searchDialog" hidden>
+                    <div class="search-header">
+                        <span class="search-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                            </svg>
+                            查找
+                        </span>
+                        <button class="btn-close" id="searchCloseBtn" title="关闭（Esc）">×</button>
+                    </div>
+                    <div class="search-body">
+                        <input type="text" id="searchInput" placeholder="输入要查找的内容..." spellcheck="false" autofocus>
+                        <div class="search-options">
+                            <label><input type="checkbox" id="searchCaseSensitive"> 区分大小写</label>
+                        </div>
+                        <div class="search-actions">
+                            <button class="btn" id="searchPrevBtn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="15 18 9 12 15 6"/>
+                                </svg>
+                                上一个
+                            </button>
+                            <button class="btn" id="searchNextBtn">
+                                下一个
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="9 18 15 12 9 6"/>
+                                </svg>
+                            </button>
+                            <svg class="scan-donut" id="searchDonut" viewBox="0 0 36 36" hidden aria-hidden="true">
+                                <circle class="scan-donut-bg" cx="18" cy="18" r="15.5"/>
+                                <circle class="scan-donut-fg" cx="18" cy="18" r="15.5"/>
+                            </svg>
+                            <span class="search-result" id="searchResult"></span>
+                        </div>
+                    </div>
+                </div>
+        </div>
+        <div class="main-table" id="mainTable">
+<section class="sheet" id="tableCard" hidden>
+                    <div class="table-wrap" id="tableWrap">
+                        <table id="tbl">
+                            <thead id="thead"></thead>
+                            <tbody id="tbody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 分页（表格下方） -->
+                <div class="ctrlbar pagerbar">
+                    <span class="lbl">每页</span>
+                    <select id="pageSizeSel">
+                        <option value="100" selected>100</option>
+                        <option value="200">200</option>
+                        <option value="500">500</option>
+                        <option value="2000">2000</option>
+                        <option value="0">全部</option>
+                    </select>
+                    <button class="btn btn-small" id="prevBtn" disabled>上一页</button>
+                    <button class="btn btn-small" id="nextBtn" disabled>下一页</button>
+                    <span class="pg-info" id="pageInfoTxt"></span>
+                </div>
+
+                <div class="empty-tip" id="emptyTip">
+                    <div class="empty-box">
+                        <div class="empty-title">CountPal · 数据表格区</div>
+                        <p>当前未加载数据。请在 Tab 1【数据源】选择：</p>
+                        <ul>
+                            <li>【打开文件…】上传 bulk RNA-seq 计数矩阵（CSV / TSV）</li>
+                            <li>URL 框填写服务器地址后点击【加载 URL】</li>
+                        </ul>
+                        <p class="sub">也可以直接把 CSV 拖到本窗口任意位置打开。</p>
+                    </div>
+                </div>
+        </div>
+        <div class="main-canvas" id="mainCanvas" hidden>
+<div class="canvas-wrap" id="canvasWrap">
+                    <canvas id="heatmapCanvas"></canvas>
+                    <!-- 浮动控制栏（左下角） -->
+                    <div class="canvas-controls">
+                        <button class="ctrl-btn" onclick="setCanvasZoom(Math.max(0.1, canvasTransform.scale - 0.1))" title="缩小 10%">−</button>
+                        <button class="ctrl-btn ctrl-zoom" id="hmZoomValue" onclick="resetCanvasView()" title="点击重置">100%</button>
+                        <button class="ctrl-btn" onclick="setCanvasZoom(Math.min(5, canvasTransform.scale + 0.1))" title="放大 10%">+</button>
+                        <button class="ctrl-btn" onclick="fitToView()" title="适应窗口">⊡</button>
+                        <button class="ctrl-btn" onclick="resetCanvasView()" title="重置视图">⟲</button>
+                    </div>
+                </div>
+        </div>
+
+            <!-- 主区域底部 3 按钮（下载 CSV / 还原 / 应用），Tab 4 时由 bootstrap 隐藏 -->
+<div class="m-bottom-actions" id="mainBottomActions">
+                <!-- 编辑器数据窗口分页（大文件一次只装载一页行；仅 Tab 1 显示，靠左） -->
+                <span class="edit-pager" id="editPager" hidden>
+                    <button class="btn btn-menu" id="edPagerPrev" title="上一页">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"/>
+                        </svg>
+                    </button>
+                    <span class="edit-pager-info" id="edPagerInfo"></span>
+                    <button class="btn btn-menu" id="edPagerNext" title="下一页">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+                    <select id="edPagerSize" title="编辑器每页装载的行数">
+                        <option value="100">100 行/页</option>
+                        <option value="200" selected>200 行/页</option>
+                        <option value="500">500 行/页</option>
+                        <option value="1000">1000 行/页</option>
+                    </select>
+                </span>
+                <button class="btn"           id="mBtnCsv"     type="button" disabled>下载 CSV</button>
+                <button class="btn"           id="mBtnRestore" type="button" disabled>还原</button>
+                <button class="btn btn-primary" id="mBtnApply"   type="button" disabled>应用</button>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- ===== 列名替换弹窗（Tab 2 使用；其它 Tab 隐藏不显示也不触发） =====
+     注：本块由 build 脚本从 index.html 原样抽取（单一数据源），不要在此维护副本 -->
+<div class="modal-mask" id="renameModal" hidden>
+    <div class="modal">
+        <div class="modal-hd">
+            <span class="modal-title">替换列名（样本名）</span>
+            <button class="btn btn-small" id="renameCloseBtn" title="关闭（不保存修改）">✕</button>
+        </div>
+        <p class="modal-desc" data-i18n="rename.modalDesc">
+            两种方式可任选其一，结果都汇总到"右列新名"再统一<b>应用替换</b>。第 1 列（行名）和<b>基因长度列</b>（Length / 基因长度 等）不参与替换。<br>
+            应用后表头显示新列名，搜索按新列名匹配；用<b>旧列名</b>搜索同样能命中该列，
+            并在该列表头下方以小字注明"原名 … 匹配"。替换以原始列名为键记忆，重新加载数据后仍会自动重放。
+        </p>
+
+        <!-- 方式切换 Tab -->
+        <div class="modal-tabs" role="tablist">
+            <button class="modal-tab active" id="renameTabManual" data-mode="manual" role="tab" aria-selected="true"
+                    title="方式一：手动为每一列输入新名；支持筛选 / 分页 / CSV 导入导出">方式一 · 手动替换</button>
+            <button class="modal-tab" id="renameTabDelim" data-mode="delim" role="tab" aria-selected="false"
+                    title="方式二：把每个列名按分隔符切分，只保留指定段作为新名（适合 sample_1 / S1_DMSO 这类带分隔符的列名）">方式二 · 按分隔符切分</button>
+        </div>
+
+        <!-- 方式一：手动替换 -->
+        <div class="modal-pane" data-pane="manual">
+            <div class="modal-bar">
+                <input type="text" id="renameFilter" placeholder="筛选列名（只显示包含该词的列）" spellcheck="false"
+                       title="只按当前列名 / 原始列名筛选弹窗内的列，方便定位要改的样本；不影响已填写的内容">
+                <span class="hint" id="renamePageInfo"></span>
+                <button class="btn btn-small" id="renamePrevBtn">上一页</button>
+                <button class="btn btn-small" id="renameNextBtn">下一页</button>
+                <select id="renamePageSize" title="弹窗内每页显示的列数">
+                    <option value="100">100 列/页</option>
+                    <option value="200" selected>200 列/页</option>
+                    <option value="1000">1000 列/页</option>
+                </select>
+            </div>
+            <!-- 通用工具栏：CSV 导入导出（手动替换时启用，方式二时禁用） -->
+            <div class="modal-toolbar">
+                <span class="toolbar-hint">CSV 导入导出</span>
+                <span class="spacer"></span>
+                <button class="btn-tool" id="renameExportCsvBtn" title="把当前已填写的新列名导出为 CSV（左=原名, 右=新名）">
+                    <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 2v8"/>
+                        <path d="M5 7l3 3 3-3"/>
+                        <path d="M3 14h10"/>
+                    </svg>
+                    <span>导出 CSV</span>
+                </button>
+                <button class="btn-tool" id="renameImportCsvBtn" title="从 CSV 导入替换（左右两列结构：原名,新名）">
+                    <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 14V6"/>
+                        <path d="M5 9l3-3 3 3"/>
+                        <path d="M3 2h10"/>
+                    </svg>
+                    <span>导入 CSV</span>
+                </button>
+                <input type="file" id="renameImportCsvFile" accept=".csv,text/csv" hidden>
+            </div>
+            <div class="modal-body">
+                <table id="renameTbl">
+                    <thead><tr><th>当前列名</th><th>新列名（留空 = 不变）</th></tr></thead>
+                    <tbody id="renameTbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 方式二：按分隔符切分 -->
+        <div class="modal-pane" data-pane="delim" hidden>
+            <div class="delim-controls">
+                <label class="delim-field">
+                    <span class="lbl">分隔符</span>
+                    <div class="delim-input-wrap">
+                        <input type="text" id="renameDelim" placeholder="如 _" maxlength="8" spellcheck="false" autocomplete="off"
+                               title="把每个列名按此字符切分成多段">
+                        <button type="button" class="delim-caret" id="renameDelimCaret" tabindex="-1" aria-label="推荐符号">▾</button>
+                        <div class="delim-dropdown" id="renameDelimDropdown" role="listbox" hidden></div>
+                    </div>
+                </label>
+                <label class="delim-field">
+                    <span class="lbl">保留第</span>
+                    <select id="renameDelimPart" title="选择保留的段号（从 1 开始）"></select>
+                    <span class="lbl">段</span>
+                </label>
+                <span class="hint delim-hint" data-i18n="rename.delimHint">
+                    按分隔符切分每个列名，只保留指定段作为新名；切分后段数不足的列保持原名。
+                    <b>基因长度列不参与</b>。
+                </span>
+                <span class="spacer"></span>
+                <button class="btn btn-small btn-primary" id="renameDelimApplyBtn" title="把按分隔符提取的结果写入右列（可切回方式一继续修改）">填到右列 →</button>
+            </div>
+            <div class="modal-body">
+                <table id="renameDelimTbl">
+                    <thead><tr><th>当前列名（高亮 = 将保留）</th><th>新列名（预览）</th></tr></thead>
+                    <tbody id="renameDelimTbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="modal-ft">
+            <span class="hint" id="renameStatus"></span>
+            <span class="spacer"></span>
+            <button class="btn btn-small" id="renameClearBtn" title="清除全部替换，恢复原始列名">清除全部替换</button>
+            <button class="btn btn-small" id="renameCancelBtn">取消</button>
+            <button class="btn btn-small btn-primary" id="renameApplyBtn" title="按右列填写的新列名替换（留空的列保持原名）">应用替换</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- 第三方库 -->
+<script src="js/vendor/jsuites.js"></script>
+<script src="js/vendor/jspreadsheet.min.js"></script>
+<!-- i18n 必须先于 standalone-bootstrap 加载：bootstrap 注入的"◀ 完整版"链接
+     要立刻用当前语言（CP_I18N.t）渲染，而不是等 DOMContentLoaded -->
+<script src="js/countpal-i18n.js"></script>
+<!-- 应用脚本（与 index.html 同样的加载顺序） -->
+<script src="js/countpal-core.js"></script>
+<script src="js/countpal-layout.js"></script>
+<script src="js/countpal-mapping.js"></script>
+<script src="js/countpal-normalize.js"></script>
+<script src="js/countpal-table.js"></script>
+<script src="js/countpal-rename.js"></script>
+<script src="js/countpal-edit.js"></script>
+<script src="js/countpal-gene-aliases.js"></script>
+<script src="js/countpal-analysis-core.js"></script>
+<script src="js/countpal-analysis-tab3.js"></script>
+<script src="js/countpal-analysis-tab4.js"></script>
+<script src="js/countpal-loader.js"></script>
+<script src="js/countpal-main.js"></script>
+<!-- standalone 适配：URL 写 ?tab=、隐藏其它 panel/tab 按钮、控制主区显隐 -->
+<script src="js/countpal-standalone-bootstrap.js"></script>
+<!-- 设置按钮 + popup 菜单（⚙） -->
+<script src="js/countpal-settings.js"></script>
+</body>
+</html>

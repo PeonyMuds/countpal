@@ -1,0 +1,136 @@
+/* ============================================================================
+ *  countpal-settings.css
+ *  ----------------------------------------------------------------------------
+ *  设置按钮（⚙）+ Popup 菜单样式。
+ *  ----------------------------------------------------------------------------
+ *  按钮：复用 .help-icon 的圆形 32px 风格（main.css 已定义），
+ *        .settings-btn 自身只追加颜色微调（齿轮用纯文本，无字符宽度差异）。
+ *
+ *  Popup：固定定位、圆角、阴影、radio dot。
+ * ========================================================================== */
+
+/* ============================================================================
+ *  设置按钮（.settings-btn，id=settingsBtn）
+ *  ----------------------------------------------------------------------------
+ *  完整版与独立页都通过 class .settings-btn 命中（独立页 .help-icon 有
+ *  margin-left: auto，但本规则只影响按钮自身，不影响布局）
+ * ========================================================================== */
+.settings-btn {
+    /* 微调：齿轮字符稍大（占满 32px 圆） */
+    font-size: 18px !important;
+    /* 齿轮稍微偏上的 baseline 修正 */
+    padding-bottom: 2px;
+    /* 与 .help-icon 一致间距（独立页 .help-icon 已有 margin-left:auto，
+       settings-btn 紧邻其后即可） */
+    margin-right: 14px;
+}
+.settings-btn:hover {
+    /* 与 .help-icon:hover 完全一致（transform/focus 已在 main.css 处理） */
+    background: #eff6ff;
+    border-color: var(--accent, #6366f1);
+    color: var(--accent-dark, #4338ca);
+    transform: scale(1.06);
+}
+.settings-btn:active { transform: scale(.96); }
+.settings-btn[aria-expanded="true"] {
+    background: #eff6ff;
+    border-color: var(--accent, #6366f1);
+    color: var(--accent-dark, #4338ca);
+}
+
+/* ============================================================================
+ *  Popup 菜单（.cp-settings-popup）
+ *  ----------------------------------------------------------------------------
+ *  由 countpal-settings.js 注入到 <body> 末尾，position:fixed 定位
+ *  （top/right 由 JS 在按钮下方、右对齐设置）
+ * ========================================================================== */
+.cp-settings-popup {
+    position: fixed;
+    z-index: 9999;
+    min-width: 180px;
+    background: #ffffff;
+    border: 1px solid var(--line, #e2e8f0);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .15),
+                0 2px 4px  rgba(15, 23, 42, .06);
+    padding: 6px;
+    font-size: 13px;
+    color: var(--txt, #1e293b);
+    user-select: none;
+    animation: cp-pop-in .12s ease-out;
+}
+.cp-settings-popup[hidden] { display: none !important; }
+
+@keyframes cp-pop-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* 分组 */
+.cp-pop-section {
+    padding: 2px 0;
+}
+.cp-pop-section + .cp-pop-section {
+    border-top: 1px solid var(--line, #e2e8f0);
+    margin-top: 4px;
+    padding-top: 6px;
+}
+
+/* 分组标题 */
+.cp-pop-title {
+    padding: 6px 10px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* 菜单项 */
+.cp-pop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    font-size: 13px;
+    color: var(--txt, #1e293b);
+    transition: background-color .12s ease, color .12s ease;
+}
+.cp-pop-item:hover { background: #f1f5f9; }
+.cp-pop-item:focus-visible { outline: 2px solid #bfdbfe; outline-offset: 1px; }
+
+/* 选中态 */
+.cp-pop-item.active {
+    color: var(--accent, #6366f1);
+    font-weight: 600;
+    background: #f5f3ff;
+}
+.cp-pop-item.active .cp-pop-radio {
+    border-color: var(--accent, #6366f1);
+    background: radial-gradient(circle, var(--accent, #6366f1) 0 3.5px, #ffffff 3.5px 100%);
+}
+
+/* radio 圆点 */
+.cp-pop-radio {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 50%;
+    flex: none;
+    background: #fff;
+    transition: border-color .12s ease, background .12s ease;
+}
+.cp-pop-item:hover .cp-pop-radio { border-color: #94a3b8; }
+
+/* 文字 label */
+.cp-pop-label {
+    flex: 1 1 auto;
+    line-height: 1.3;
+}

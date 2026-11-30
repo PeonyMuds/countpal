@@ -1,0 +1,148 @@
+<!--
+  CountPal 工具箱（hub）
+  Copyright (c) 2026 WEI Shengnan
+  SPDX-License-Identifier: MIT
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="application-version" content="v0.3.0">
+    <meta name="description" content="CountPal toolbox: an all-in-one front-end toolset for bulk RNA-seq count matrices — data preparation, numeric conversion, gene and sample filtering and heatmap drawing each live in a standalone page.">
+    <link rel="shortcut icon" href="assets/icons/CountPal_logo_mini.svg" alt="Site Icon"/>
+    <title>Shengnan's CountPal — a one-stop toolbox for bulk RNA-seq count matrices</title>
+    <link rel="stylesheet" href="js/interface/vendor/jsuites.css">
+    <link rel="stylesheet" href="js/interface/vendor/jspreadsheet.min.css">
+    <!-- PalInterface 通用样式 -->
+    <link rel="stylesheet" href="css/interface/base.css">
+    <link rel="stylesheet" href="css/interface/settings.css">
+    <!-- hub 专属样式 -->
+    <link rel="stylesheet" href="css/hub/hub.css?v=20261117-1">
+    <script src="js/interface/i18n.js?v=20261112-3"></script>
+</head>
+<body class="hub-body">
+
+<div class="app hub-app">
+
+    <!-- ==================== 顶部：与工具页同一套外壳 ==================== -->
+    <header class="tabbar toolbar hub-topbar">
+        <div class="brand">
+            <img class="brand-logo" src="assets/icons/CountPal_logo_mini.svg" alt="CountPal">
+            <div class="brand-txt">
+                <h1>CountPal</h1>
+                <span class="brand-sub">bulk RNA-seq count matrix toolbox</span>
+            </div>
+        </div>
+        <span class="toolbar-spacer"></span>
+        <a class="help-icon" id="helpBtn" href="help.html" target="_blank" rel="noopener"
+           title="User guide" aria-label="User guide">?</a>
+    </header>
+
+    <!-- ==================== 主体：左竖排导航 + 右内容区 ==================== -->
+    <div class="tab-body hub-rows">
+
+        <!-- 左：主界面 -->
+        <aside class="hub-side">
+            <p class="hub-side-title">Contents</p>
+            <nav class="hub-nav" id="hubNav" role="tablist" aria-orientation="vertical">
+                <button type="button" class="hub-nav-item is-active" role="tab" data-view="home" aria-selected="true">
+                    <span class="hub-nav-ico" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 10.5 12 3l9 7.5"/>
+                            <path d="M5.5 9.5V20h13V9.5"/>
+                        </svg>
+                    </span>
+                    <span class="hub-nav-txt">Home</span>
+                </button>
+                <button type="button" class="hub-nav-item" role="tab" data-view="workflow" aria-selected="false">
+                    <span class="hub-nav-ico" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="5.5" height="4.5" rx="1.4"/>
+                            <rect x="15.5" y="15.5" width="5.5" height="4.5" rx="1.4"/>
+                            <path d="M8.5 6.2h4.2a2 2 0 0 1 2 2v9.3"/>
+                        </svg>
+                    </span>
+                    <span class="hub-nav-txt">Workflow</span>
+                </button>
+                <button type="button" class="hub-nav-item" role="tab" data-view="visualization" aria-selected="false">
+                    <span class="hub-nav-ico" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="12.5" width="4.5" height="8" rx="1.3"/>
+                            <rect x="9.75" y="7" width="4.5" height="13.5" rx="1.3"/>
+                            <rect x="16.5" y="3.5" width="4.5" height="17" rx="1.3"/>
+                        </svg>
+                    </span>
+                    <span class="hub-nav-txt">Visualization</span>
+                </button>
+            </nav>
+
+            <footer class="hub-foot">
+                <span>CountPal · © 2026 WEI Shengnan · MIT License</span>
+            </footer>
+        </aside>
+
+        <!-- 右：主页内容 -->
+        <main class="hub-main" id="hubMain">
+
+            <section class="hub-view is-active" data-view="home" role="tabpanel">
+
+                <!-- 顶部：卡片（圆点纹理）+ 浮在右侧的状态格 -->
+                <div class="hub-hero">
+                    <div class="hub-hero-text">
+                        <h1 class="hub-hero-title">Hand your count matrix to a team of small, focused tools</h1>
+                        <p class="hub-hero-desc">CountPal is a pure front-end toolbox for bulk RNA-seq matrices (row × sample) made with HTML and Javascript. It does not require any server-side code, and does not require R or Python to be installed. Upload, process, export, and voilà.</p>
+                    </div>
+                    <div class="hub-stat-grid" id="hubStats"><!-- 由 js/hub/hub.js 渲染 --></div>
+                </div>
+
+                <!-- 常用工具 -->
+                <section class="hub-block">
+                    <h2 class="hub-block-title">Popular tools</h2>
+                    <p class="hub-block-desc">The ones you use most, placed here first.</p>
+                    <div class="hub-popular" id="hubPopular"><!-- 由 js/hub/hub.js 渲染 --></div>
+                </section>
+
+                <!-- 全部工具 -->
+                <section class="hub-block">
+                    <h2 class="hub-block-title">All tools</h2>
+                    <p class="hub-block-desc">Every tool is a standalone page — pick one to start.</p>
+                    <div class="app-drawer" id="appDrawer"><!-- 由 js/hub/hub.js 渲染 --></div>
+                </section>
+            </section>
+
+            <!-- 工作流：横向流程图 -->
+            <section class="hub-view" data-view="workflow" role="tabpanel">
+                <div class="hub-wf-head">
+                    <h1 class="hub-wf-title">End-to-end workflows</h1>
+                    <p class="hub-wf-desc">Each workflow is a horizontal chain of the standalone tools: start from a raw count matrix, then walk the nodes from left to right. Click a node to open that tool.</p>
+                </div>
+                <div class="wf-list" id="hubWorkflows"><!-- 由 js/hub/hub.js 渲染 --></div>
+            </section>
+
+            <!-- 可视化：绘图工具（HeatPal / VennPal） -->
+            <section class="hub-view" data-view="visualization" role="tabpanel">
+                <div class="hub-viz-head">
+                    <h1 class="hub-viz-title">Visualization</h1>
+                    <p class="hub-viz-desc">Turn a processed matrix into a figure: the heatmap and the Venn diagram each live on their own standalone page — just open the one you need.</p>
+                </div>
+                <div class="hub-viz-list" id="hubVisualization"><!-- 由 js/hub/hub.js 渲染 --></div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- PalInterface 脚本 -->
+<script src="js/interface/i18n-common.js"></script>
+<script src="js/hub/i18n.js"></script>
+<script src="js/interface/lang-default.js?v=20261112-3"></script>
+<script src="js/interface/settings.js"></script>
+<script src="js/interface/tools.js?v=20261117-1"></script>
+<!-- hub 专属脚本 -->
+<script src="js/hub/workflows.js"></script>
+<script src="js/hub/hub.js?v=20261117-1"></script>
+</body>
+</html>

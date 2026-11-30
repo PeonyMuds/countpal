@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CountPal 使用说明 · 在线文档</title>
+<link rel="shortcut icon" href="assets/icons/CountPal_logo_mini.svg">
+<style>
+:root{
+  --bg:#fafbfc;--card:#fff;--line:#e5e7eb;--line2:#f1f5f9;
+  --txt:#0f172a;--muted:#64748b;--m2:#94a3b8;
+  --acc:#2563eb;--acc-h:#1d4ed8;--acc-s:#eff6ff;--acc-b:#bfdbfe;
+  --tip:#f0fdf4;--tip-b:#86efac;--tip-t:#16a34a;
+  --warn:#fef3c7;--warn-b:#fcd34d;--warn-t:#d97706;
+  --info:#eff6ff;--info-b:#93c5fd;
+  --sh:0 1px 3px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.04);
+  --r:8px;
+  /* 全站统一字体：正文（含 SVG 图形文字、控件）与等宽分开定义，避免局部回退成衬线字体 */
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{font-family:var(--font)}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);font-size:14.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+/* 表单控件与 SVG 图形文字跟随正文字体，否则浏览器会用自己的默认字体（如 Times New Roman） */
+button,input,select,textarea{font-family:inherit}
+svg,svg text,svg tspan{font-family:var(--font)}
+a{color:var(--acc);text-decoration:none}
+a:hover{color:var(--acc-h)}
+code{font-family:var(--mono);font-size:.88em;background:var(--line2);color:#be185d;padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+pre{font-family:var(--mono);background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:var(--r);overflow-x:auto;font-size:13px;margin:12px 0}
+pre code{background:none;border:none;color:inherit;padding:0;font-size:inherit}
+kbd{font-family:var(--mono);font-size:11.5px;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;min-width:18px;text-align:center;display:inline-block}
+strong,b{font-weight:600}
+
+.layout{display:grid;grid-template-columns:292px 1fr;min-height:100vh;max-width:1400px;margin:0 auto}
+.sidebar{position:sticky;top:0;height:100vh;background:var(--card);border-right:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+/* --- 品牌区 --- */
+.brand{display:flex;align-items:center;gap:11px;padding:20px 20px 16px;border-bottom:1px solid var(--line)}
+.brand>div{min-width:0;flex:1}
+.brand-logo{width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;object-fit:contain;background:linear-gradient(140deg,#eff6ff,#e0e7ff);box-shadow:0 2px 6px rgba(15,23,42,.10)}
+.brand-name{font-size:15.5px;font-weight:700;letter-spacing:-.2px;line-height:1.25}
+/* 完整显示全部内容：中英文都不截断，必要时换行 */
+.brand-sub{display:inline-block;max-width:100%;font-size:10.5px;font-weight:600;color:var(--muted);background:var(--line2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+/* --- 搜索框 --- */
+.search-box{padding:14px 16px 12px;border-bottom:1px solid var(--line);position:relative}
+.search-input{width:100%;padding:9px 58px 9px 34px;font-size:13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-family:inherit;color:var(--txt);transition:border-color .15s,box-shadow .15s,background .15s}
+.search-input:focus{outline:none;border-color:var(--acc-b);background:#fff;box-shadow:0 0 0 3px var(--acc-s)}
+.search-input::placeholder{color:var(--m2)}
+.search-icon{position:absolute;left:27px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--m2);pointer-events:none}
+.search-shortcut{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--m2);background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px 5px;font-family:var(--mono);pointer-events:none}
+/* --- 目录 --- */
+.toc{flex:1;padding:12px 10px 24px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.toc::-webkit-scrollbar{width:9px}
+.toc::-webkit-scrollbar-thumb{background:#dde3ea;border-radius:9px;border:3px solid var(--card)}
+.toc::-webkit-scrollbar-thumb:hover{background:#c6cfd9}
+.toc-title{font-size:10.5px;font-weight:700;color:var(--m2);text-transform:uppercase;letter-spacing:.9px;padding:16px 10px 7px;display:flex;align-items:center;gap:7px}
+.toc-title::before{content:"";flex:none;width:3px;height:11px;border-radius:2px;background:var(--acc-b)}
+.toc-title:first-child{padding-top:4px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li>a{display:block;padding:6px 12px;font-size:13px;line-height:1.45;color:#475569;border-radius:7px;margin:1px 0;transition:background .13s,color .13s}
+.toc li>a:hover{background:var(--line2);color:var(--txt)}
+.toc li>a.active{background:var(--acc-s);color:var(--acc);font-weight:600}
+.toc li>a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.toc mark{background:#fef08a;color:#854d0e;padding:0 1px;border-radius:2px}
+.toc-empty{padding:16px;text-align:center;color:var(--m2);font-size:12.5px;display:none}
+/* --- 底部 --- */
+.sidebar-foot{padding:12px 16px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--m2);display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg)}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:500;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);transition:background .13s,color .13s,border-color .13s}
+.back-link:hover{color:var(--acc);border-color:var(--acc-b);background:var(--acc-s);text-decoration:none}
+.sidebar-foot .copy{color:var(--m2);font-size:11px;white-space:nowrap}
+
+.main{padding:0 0 80px;min-width:0}
+.topbar{position:sticky;top:0;z-index:10;height:56px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:14px}
+.topbar-back{color:var(--muted);font-size:13px}
+.topbar-back:hover{color:var(--acc);text-decoration:none}
+.topbar-title{font-size:14px;color:var(--muted)}
+.topbar-title b{color:var(--txt)}
+.help-lang-switcher{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:var(--line2);border:1px solid var(--line);border-radius:8px;padding:2px}
+.help-lang-switcher button{appearance:none;border:0;background:transparent;font-size:12px;font-weight:600;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s;line-height:1}
+.help-lang-switcher button:hover{color:var(--txt)}
+.help-lang-switcher button.active{background:#fff;color:var(--acc);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.content{max-width:780px;margin:0 auto;padding:36px 32px 0}
+
+.hero{padding:24px 0 36px;border-bottom:1px solid var(--line);margin-bottom:32px}
+.hero-tag{display:inline-block;font-size:11px;font-weight:600;color:var(--acc);background:var(--acc-s);border:1px solid var(--acc-b);padding:3px 10px;border-radius:99px;letter-spacing:.3px;margin-bottom:12px}
+.hero h1{font-size:32px;font-weight:700;line-height:1.2;margin:0 0 10px;letter-spacing:-.5px}
+.hero p{font-size:15.5px;color:var(--muted);margin:0;line-height:1.6}
+
+section{padding:8px 0 32px;scroll-margin-top:72px}
+h2{font-size:22px;font-weight:700;margin:32px 0 14px;padding-top:8px;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--acc-s);color:var(--acc);border-radius:6px;font-size:12px;font-weight:700;border:1px solid var(--acc-b)}
+h3{font-size:16.5px;font-weight:600;margin:22px 0 8px}
+h3::before{content:"#";color:var(--acc);font-weight:400;margin-right:6px;opacity:.4}
+h4{font-size:14.5px;font-weight:600;margin:18px 0 6px}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+li>p{margin:2px 0}
+
+.note{margin:14px 0;padding:12px 14px 12px 40px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);position:relative;font-size:13.5px;line-height:1.6}
+.note::before{position:absolute;left:14px;top:13px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border-radius:50%}
+.note.tip{background:var(--tip);border-color:var(--tip-b)}
+.note.tip::before{content:"✓";background:var(--tip-t);color:#fff}
+.note.info{background:var(--info);border-color:var(--info-b)}
+.note.info::before{content:"i";background:var(--acc);color:#fff;font-style:italic}
+.note.warn{background:var(--warn);border-color:var(--warn-b)}
+.note.warn::before{content:"!";background:var(--warn-t);color:#fff}
+
+.fig{margin:16px 0 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.fig svg{display:block;width:100%;height:auto;max-height:280px;margin:0 auto}
+.fig-cap{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px}
+.mock-fig{margin:16px 0 20px}
+.mock-fig svg{display:block;width:100%;height:auto;max-height:280px;margin:0 auto}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;position:relative;transition:transform .15s,box-shadow .15s}
+.step:hover{transform:translateY(-2px);box-shadow:0 2px 6px rgba(15,23,42,.08),0 8px 24px rgba(15,23,42,.06)}
+.step-num{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.step h4{margin:6px 0 4px;font-size:14px}
+.step p{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
+
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.feature{padding:14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.feature h4{margin:0 0 4px;font-size:14px}
+.feature p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.5}
+.tab-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;margin-right:6px;font-family:ui-monospace,monospace}
+.t1{background:#dbeafe;color:#1d4ed8}
+.t2{background:#dcfce7;color:#15803d}
+.t3{background:#fef3c7;color:#a16207}
+.t4{background:#fce7f3;color:#be185d}
+
+.content mark{background:#fef08a;color:#854d0e;padding:0 1px;border-radius:2px}
+.content [data-hide="1"]{display:none!important}
+
+/* 附录：独立页（standalone）入口卡片 */
+h2 .appendix-tag{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;background:#f5f3ff;color:#7c3aed;border-radius:6px;font-size:12px;font-weight:700;border:1px solid #ddd6fe;letter-spacing:0}
+.standalone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 10px}
+.standalone-card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-decoration:none;color:inherit;transition:all .15s}
+.standalone-card:hover{border-color:#cbd5e1;box-shadow:var(--sh);transform:translateY(-1px);color:inherit}
+.sc-tag{display:inline-flex;align-items:center;gap:4px;width:fit-content;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;letter-spacing:.5px}
+.sc-tag-1{background:#2563eb}.sc-tag-2{background:#7c3aed}.sc-tag-3{background:#059669}.sc-tag-4{background:#dc2626}
+.standalone-card h3{margin:0;font-size:14px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:6px}
+.standalone-card p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55;flex:1}
+.standalone-card .sc-link{margin-top:6px;font-size:12px;color:var(--acc);font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.standalone-card .sc-link::after{content:"→";transition:transform .15s}
+.standalone-card:hover .sc-link::after{transform:translateX(2px)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+  .toc{max-height:none}
+  .content{padding:24px 18px 0}
+  .hero h1{font-size:26px}
+  h2{font-size:19px}
+}
+</style>
+<!-- 设置按钮 + Popup 菜单（⚙）+ 语言切换 -->
+<link rel="stylesheet" href="css/interface/settings.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/icons/CountPal_logo.svg" alt="CountPal" class="brand-logo">
+      <div><div class="brand-name">CountPal</div><div class="brand-sub" id="brandSub">使用说明</div></div>
+    </div>
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索文档…" data-i18n-ph="搜索文档…">
+      <span class="search-shortcut">Ctrl K</span>
+    </div>
+    <nav class="toc" id="toc" aria-label="目录">
+      <div class="toc-title" data-i18n="开始使用">开始使用</div>
+      <ul>
+        <li><a href="#intro" data-i18n="简介">简介</a></li>
+        <li><a href="#quickstart" data-i18n="5 分钟快速上手">5 分钟快速上手</a></li>
+        <li><a href="#hub">工具箱首页</a></li>
+      </ul>
+      <div class="toc-title" data-i18n="基础功能">基础功能</div>
+      <ul>
+        <li><a href="#tool-shell">通用工具页</a></li>
+        <li><a href="#load" data-i18n="数据加载">数据加载</a></li>
+      </ul>
+      <div class="toc-title" data-i18n="数据处理">数据处理</div>
+      <ul>
+        <li><a href="#tidypal">TidyPal · 数据预处理</a></li>
+        <li><a href="#quantpal">QuantPal · 数值转换</a></li>
+        <li><a href="#degpal">DEGPal · 差异筛选</a></li>
+        <li><a href="#ensemblpal">EnsemblPal · 基因标识</a></li>
+      </ul>
+      <div class="toc-title" data-i18n="分析与绘图">分析与绘图</div>
+      <ul>
+        <li><a href="#filterpal">FilterPal · 筛选</a></li>
+        <li><a href="#heatpal" data-i18n="HeatPal · 热图绘制">HeatPal · 热图绘制</a></li>
+        <li><a href="#clusterpal">ClusterPal · 层次聚类</a></li>
+        <li><a href="#vennpal">VennPal · 韦恩图</a></li>
+      </ul>
+      <div class="toc-title" data-i18n="其他">其他</div>
+      <ul>
+        <li><a href="#workflows">推荐工作流</a></li>
+        <li><a href="#faq" data-i18n="常见问题">常见问题</a></li>
+      </ul>
+      <div class="toc-title" data-i18n="工具独立页">工具独立页</div>
+      <ul><li><a href="#standalone" data-i18n="附录 A · 工具索引">附录 A · 工具索引</a></li></ul>
+      <div class="toc-empty" id="tocEmpty" data-i18n="没有匹配结果">没有匹配结果</div>
+    </nav>
+    <div class="sidebar-foot">
+      <a class="back-link" href="index.html" data-i18n="← 返回主页面">← 返回主页面</a>
+      <span class="copy">© 2026 WEI Shengnan</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <a class="topbar-back" href="index.html" data-i18n="← 返回">← 返回</a>
+      <span class="topbar-title"><b>CountPal</b> 使用说明</span>
+      <div class="help-lang-switcher" role="group" aria-label="Help language">
+        <button type="button" data-lang="zh" title="中文">中</button>
+        <button type="button" data-lang="en" title="English">EN</button>
+      </div>
+    </div>
+    <div class="content" id="content">
+      <div class="hero">
+        <span class="hero-tag">使用说明 · Documentation</span>
+        <h1>CountPal 使用说明</h1>
+        <p>CountPal 是一套纯前端的 bulk RNA-seq 计数矩阵工具箱。首页只负责导航，每个工具都是独立页面；打开、处理、导出都在浏览器内完成，数据不上传服务器。</p>
+      </div>
+
+      <section id="intro">
+        <h2><span class="num">1</span>这是什么？</h2>
+        <p><b>CountPal</b> 不再是一个把所有步骤塞进四个 Tab 的单页应用。现在它由三部分组成：</p>
+        <div class="feature-grid">
+          <div class="feature"><h4>工具箱首页</h4><p>从 <code>index.html</code> 进入，按 Home / Workflow / Visualization 找到需要的工具。</p></div>
+          <div class="feature"><h4>八个独立工具页</h4><p>每个工具有自己的侧栏、主视图和导出按钮，只做一件事。</p></div>
+          <div class="feature"><h4>共享界面外壳</h4><p>顶栏、数据源、底栏按钮、语言与 PNG 设置保持一致。</p></div>
+          <div class="feature"><h4>纯前端</h4><p>无需 R / Python、无需服务器；CSV / TSV 都在浏览器里处理。</p></div>
+        </div>
+
+        <div class="mock-fig">
+          <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+            <rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+            <path d="M10 38H590" stroke="#e5e7eb"/>
+            
+            <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/>
+            <text x="86" y="27" font-size="8" fill="#94a3b8">index.html</text>
+            <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+            <text x="24" y="58" font-size="8" fill="#94a3b8">CONTENTS</text>
+            <rect x="20" y="66" width="130" height="20" rx="4" fill="#eff6ff"/><text x="32" y="80" font-size="9" fill="#2563eb" font-weight="600">Home</text>
+            <text x="32" y="104" font-size="9" fill="#64748b">Workflow</text><text x="32" y="128" font-size="9" fill="#64748b">Visualization</text>
+            <text x="178" y="62" font-size="12" font-weight="700" fill="#0f172a">Hand your count matrix to CountPal</text>
+            <text x="178" y="78" font-size="9" fill="#64748b">8 tools · 3 workflows · CSV / TSV</text>
+            <text x="178" y="106" font-size="9" font-weight="600" fill="#0f172a">Popular tools</text>
+            <g fill="#ffffff" stroke="#e5e7eb"><rect x="178" y="114" width="120" height="40" rx="5"/><rect x="308" y="114" width="120" height="40" rx="5"/><rect x="438" y="114" width="120" height="40" rx="5"/></g>
+            <g font-size="9" fill="#0f172a"><text x="190" y="133">TidyPal</text><text x="320" y="133">QuantPal</text><text x="450" y="133">HeatPal</text></g>
+            <text x="178" y="178" font-size="9" font-weight="600" fill="#0f172a">All tools</text>
+            <g fill="#ffffff" stroke="#e5e7eb"><rect x="178" y="186" width="88" height="26" rx="5"/><rect x="276" y="186" width="88" height="26" rx="5"/><rect x="374" y="186" width="88" height="26" rx="5"/><rect x="472" y="186" width="86" height="26" rx="5"/></g>
+            <g font-size="8" fill="#64748b"><text x="188" y="202">DEGPal</text><text x="286" y="202">EnsemblPal</text><text x="384" y="202">FilterPal</text><text x="482" y="202">VennPal</text></g>
+          </svg>
+          <div class="fig-cap">工具箱首页缩略示意：左侧切换视图，右侧点工具卡进入独立页面</div>
+        </div>
+
+        <div class="note info">
+          <b>隐私保护：</b>所有数据处理都在你的浏览器内进行，CSV / TSV 文件和任何中间结果都不会上传到服务器。
+        </div>
+      </section>
+
+      <section id="quickstart">
+        <h2><span class="num">2</span>5 分钟快速上手</h2>
+        <p>最短路径：在首页选一个工具 → 载入数据 → 调左侧参数 → 从底栏导出。</p>
+        <div class="steps">
+          <div class="step"><span class="step-num">Step 1</span><h4>选工具</h4><p>在首页的 Popular tools / All tools 中打开目标工具；可视化工具在 Visualization。</p></div>
+          <div class="step"><span class="step-num">Step 2</span><h4>载入数据</h4><p>点【Open file…】、输入 URL 后【Load URL】，或直接把文件拖进窗口。</p></div>
+          <div class="step"><span class="step-num">Step 3</span><h4>设置参数</h4><p>只调整当前工具左侧的卡片；右侧主视图会实时或按需更新。</p></div>
+          <div class="step"><span class="step-num">Step 4</span><h4>导出</h4><p>用底栏的 CSV / PNG / SVG / TXT 按钮保存结果；VennPal 无需文件。</p></div>
+        </div>
+        <div class="note tip">
+          <b>第一次用？</b>在任一工具的 <b>Data source</b> 里输入 <code>sample/countpal.csv</code> 再点【Load URL】，即可用项目自带示例数据体验完整流程。
+        </div>
+      </section>
+
+      <section id="hub">
+        <h2><span class="num">3</span>工具箱首页</h2>
+        <p>根目录 <code>index.html</code> 是入口，不处理数据。左侧竖排导航有三个视图：</p>
+        <ul>
+          <li><b>Home</b>：状态格、Popular tools（TidyPal / QuantPal / HeatPal）和全部 8 个工具卡片。</li>
+          <li><b>Workflow</b>：横向流程图，节点可点击打开对应工具。</li>
+          <li><b>Visualization</b>：只列 HeatPal 与 VennPal 两个绘图工具。</li>
+        </ul>
+        <p>当前内置三条工作流：</p>
+        <ul>
+          <li><b>GOI heatmap</b>：raw counts → TidyPal → QuantPal → EnsemblPal → FilterPal → HeatPal</li>
+          <li><b>DEG screening</b>：raw counts → TidyPal → QuantPal → EnsemblPal → FilterPal → DEGPal</li>
+          <li><b>DEG clustering</b>：DEG matrix → ClusterPal</li>
+        </ul>
+        <p>工作流节点只是快捷入口，不会自动传递文件；每一步完成后从底栏导出，再到下一步工具载入。</p>
+      </section>
+
+      <section id="tool-shell">
+        <h2><span class="num">4</span>通用工具页布局</h2>
+        <p>除 VennPal 不需要上传文件外，其余工具共享相同的外壳：顶栏、左侧数据源与工具卡片、右侧主视图、底部操作条。</p>
+
+        <div class="mock-fig">
+          <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+            <rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+            <path d="M10 38H590" stroke="#e5e7eb"/>
+            
+            <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/>
+            <text x="86" y="27" font-size="8" fill="#94a3b8">app_&lt;tool&gt;/index.html</text>
+            <text x="510" y="27" font-size="9" fill="#64748b">?  ⚙</text>
+            <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+            <rect x="20" y="50" width="130" height="26" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+            <text x="30" y="67" font-size="9" fill="#2563eb" font-weight="600">Data source</text>
+            <rect x="20" y="86" width="130" height="22" rx="5" fill="#ffffff" stroke="#e5e7eb"/><text x="30" y="101" font-size="9" fill="#64748b">Tool settings</text>
+            <rect x="20" y="114" width="130" height="22" rx="5" fill="#ffffff" stroke="#e5e7eb"/><text x="30" y="129" font-size="9" fill="#64748b">More settings</text>
+            <rect x="20" y="142" width="130" height="22" rx="5" fill="#ffffff" stroke="#e5e7eb"/><text x="30" y="157" font-size="9" fill="#64748b">Summary stats</text>
+            <rect x="172" y="50" width="406" height="150" rx="5" fill="#ffffff" stroke="#e5e7eb"/>
+            <rect x="172" y="50" width="406" height="20" rx="5" fill="#f1f5f9"/>
+            <text x="184" y="64" font-size="8" fill="#64748b">Main view · table / canvas / list</text>
+            <path d="M172 90H578M172 122H578M172 154H578M280 70V200M400 70V200" stroke="#f1f5f9"/>
+            <rect x="172" y="206" width="406" height="14" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
+            <text x="184" y="216" font-size="7" fill="#64748b">Download CSV</text><text x="280" y="216" font-size="7" fill="#64748b">Restore</text><text x="350" y="216" font-size="7" fill="#64748b">Apply</text>
+          </svg>
+          <div class="fig-cap">通用工具页：左侧设置、右侧主视图、底部操作条</div>
+        </div>
+
+        <h3>顶栏</h3>
+        <ul>
+          <li>左侧是工具 logo 与工具名；右侧是 <b>?</b> 帮助链接和运行时注入的设置按钮。</li>
+          <li>设置弹窗里可切换 <b>中文 / English</b>，并设定下载行为、工作目录与全局 <b>PNG resolution (DPI)</b>（默认 600，范围 72–600）。</li>
+        </ul>
+        <h3>左侧面板</h3>
+        <ul>
+          <li><b>Data source</b> 始终显示；其余卡片由当前工具和是否已载入数据决定。</li>
+          <li>载入数据后，非 TidyPal 工具会自动推进到对应的内部步骤，不需要再点顶部 Tab；当前页面没有可见的 Tab 条。</li>
+        </ul>
+        <h3>底栏</h3>
+        <ul>
+          <li><b>Download CSV</b>：导出当前步骤数据；绘图页会变成 <b>Download plotted matrix (CSV)</b>。</li>
+          <li><b>Restore</b>：回到上一步快照或导入时的原始数据。</li>
+          <li><b>Apply</b>：把当前步骤结果物化并进入下一步，不只是“确认”。终端绘图页通常隐藏 Apply。</li>
+        </ul>
+        <div class="note warn">
+          <b>注意：</b>底栏导出的是当前浏览器内的数据，不会改动磁盘上的原文件。PNG DPI 是全局设置，不在 HeatPal / ClusterPal 卡片里单独设置。
+        </div>
+      </section>
+
+      <section id="load">
+        <h2><span class="num">5</span>数据加载</h2>
+        <h3>三种入口</h3>
+        <ul>
+          <li><b>Open file…</b>：选择本地 CSV / TSV；</li>
+          <li><b>Load URL</b>：在 <code>sourceUrl</code> 输入相对或绝对地址，例如 <code>sample/countpal.csv</code>；</li>
+          <li><b>Drag a CSV here</b>：把文件拖到窗口任意位置。</li>
+        </ul>
+        <p>共享解析器会按首行嗅探逗号或制表符，支持引号包裹的字段。计数矩阵通常是“行 = 基因，第一列 = 基因名，其余数值列 = 样本”。</p>
+        <div class="note tip">
+          <b>示例：</b>不确定输入格式时，先加载 <code>sample/countpal.csv</code>，看各工具的数据表如何识别行名与样本列。
+        </div>
+      </section>
+
+      <section id="tools">
+        <h2><span class="num">6</span>八个工具</h2>
+        <p>下面每个工具都按当前页面的实际侧栏卡片和主视图说明。所有工具都可以从首页卡片直接打开。</p>
+        <div class="standalone-grid">
+          <a class="standalone-card" href="app_tidypal/index.html" target="_blank" rel="noopener"><span class="sc-tag sc-tag-1">①</span><h3>TidyPal</h3><p>类 Excel 编辑器，清洗与校正原始计数矩阵。</p><span class="sc-link">打开页面</span></a>
+          <a class="standalone-card" href="app_quantpal/index.html" target="_blank" rel="noopener"><span class="sc-tag sc-tag-2">②</span><h3>QuantPal</h3><p>表达单位换算与低表达行过滤。</p><span class="sc-link">打开页面</span></a>
+          <a class="standalone-card" href="app_degpal/index.html" target="_blank" rel="noopener"><span class="sc-tag sc-tag-3">③</span><h3>DEGPal</h3><p>one-vs-rest jackknife 筛选稳健差异基因。</p><span class="sc-link">打开页面</span></a>
+          <a class="standalone-card" href="app_ensemblpal/index.html" target="_blank" rel="noopener"><span class="sc-tag sc-tag-4">④</span><h3>EnsemblPal</h3><p>Ensembl Gene ID → Gene Symbol。</p><span class="sc-link">打开页面</span></a>
+          <a class="standalone-card" href="app_filterpal/index.html" target="_blank" rel="noopener"><span class="sc-tag sc-tag-1">⑤</span><h3>FilterPal</h3><p>按基因与样本精确取子集。</p><span class="sc-link">打开页面</span></a>
+          <a class="standalone-card" href="app_heatpal/index.html" target="_blank" rel="noopener"><span class="sc-tag sc-tag-2">⑥</span><h3>HeatPal</h3><p>出版级表达热图与 PNG 导出。</p><span class="sc-link">打开页面</span></a>
+          <a class="standalone-card" href="app_clusterpal/index.html" target="_blank" rel="noopener"><span class="sc-tag sc-tag-3">⑦</span><h3>ClusterPal</h3><p>行列层次聚类、切树与成员导出。</p><span class="sc-link">打开页面</span></a>
+          <a class="standalone-card" href="app_vennpal/index.html" target="_blank" rel="noopener"><span class="sc-tag sc-tag-4">⑧</span><h3>VennPal</h3><p>按数字定面积，或逐元素包裹韦恩图。</p><span class="sc-link">打开页面</span></a>
+        </div>
+
+        <section id="tidypal">
+          <h3>TidyPal · 数据预处理</h3>
+          <p>载入数据后，右侧不是普通只读表格，而是类 Excel 编辑器；左侧会依次出现清洗状态、行名标识选择、样本列改名和统计卡。</p>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/><rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+              <path d="M10 38H590" stroke="#e5e7eb"/>
+              <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/><text x="86" y="27" font-size="8" fill="#94a3b8">app_tidypal/index.html</text>
+              <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+              <rect x="20" y="50" width="130" height="22" rx="5" fill="#eff6ff" stroke="#bfdbfe"/><text x="30" y="65" font-size="9" fill="#2563eb">Data source</text>
+              <text x="30" y="92" font-size="9" fill="#64748b">Clean &amp; edit</text><text x="30" y="116" font-size="8" fill="#64748b">Row name &amp; ID columns</text><text x="30" y="140" font-size="8" fill="#64748b">Rename columns…</text><text x="30" y="164" font-size="8" fill="#64748b">Summary stats</text>
+              <text x="174" y="56" font-size="8" fill="#64748b">Find · Del empty · Dedupe · Trim spaces · Find anomaly rows</text>
+              <g transform="translate(174,64)" font-size="8" fill="#0f172a"><rect width="404" height="126" fill="#ffffff" stroke="#e5e7eb"/><rect width="404" height="18" fill="#f1f5f9"/><path d="M0 18H404M90 18V126M190 18V126M290 18V126" stroke="#e5e7eb"/><text x="8" y="13">Geneid</text><text x="98" y="13">Sample1</text><text x="198" y="13">Sample2</text><text x="298" y="13">Sample3</text><text x="8" y="36">BRCA1</text><text x="98" y="36">1250</text><text x="198" y="36">980</text><rect x="190" y="46" width="100" height="18" fill="#dbeafe" stroke="#2563eb"/><text x="198" y="59" fill="#1d4ed8">2100</text><text x="8" y="86">TP53</text><text x="98" y="86">3400</text><text x="198" y="86">3100</text></g>
+            </svg>
+            <div class="fig-cap">TidyPal 缩略示意：左侧状态与清洗卡片，右侧可直接编辑的表格</div>
+          </div>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(10,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">app_tidypal/index.html</text>
+                <rect x="10" y="26" width="160" height="22" rx="4" fill="#eff6ff" stroke="#bfdbfe"/><text x="18" y="41" font-size="8" fill="#2563eb" font-weight="600">Data source</text>
+                <rect x="18" y="58" width="70" height="15" rx="3" fill="#2563eb"/><text x="25" y="69" font-size="7" fill="#fff">Open file…</text>
+                <rect x="18" y="80" width="144" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="24" y="90" font-size="6.5" fill="#94a3b8">sample/countpal.csv</text>
+                <text x="18" y="112" font-size="7" fill="#64748b">Loaded · 100 rows × 6 cols</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">1</text><text x="26" y="154" font-size="9" fill="#475569">载入矩阵</text>
+              </g>
+              <g transform="translate(210,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">行名与样本名</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Row name &amp; ID columns</text>
+                <text x="18" y="48" font-size="7" fill="#2563eb">◉ Use Gene Symbol as row name</text>
+                <text x="10" y="68" font-size="7.5" font-weight="600" fill="#0f172a">Rename columns…</text>
+                <rect x="10" y="74" width="160" height="46" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+                <text x="18" y="86" font-size="6.5" fill="#64748b">Current name</text><text x="102" y="86" font-size="6.5" fill="#64748b">New name</text>
+                <text x="18" y="100" font-size="6.5" fill="#0f172a">SRR123_Aligned</text><rect x="100" y="92" width="60" height="12" rx="2" fill="#eff6ff" stroke="#bfdbfe"/><text x="105" y="101" font-size="6.5" fill="#1d4ed8">Ctrl_1</text>
+                <text x="18" y="114" font-size="6.5" fill="#0f172a">SRR124_Aligned</text><rect x="100" y="106" width="60" height="12" rx="2" fill="#eff6ff" stroke="#bfdbfe"/><text x="105" y="115" font-size="6.5" fill="#1d4ed8">Ctrl_2</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">2</text><text x="26" y="154" font-size="9" fill="#475569">定行名 · 改样本名</text>
+              </g>
+              <g transform="translate(410,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">电子表格编辑器</text>
+                <text x="10" y="32" font-size="6.5" fill="#64748b">Find · Del empty · Dedupe · Trim · Anomaly</text>
+                <g transform="translate(10,40)"><rect width="160" height="68" fill="#ffffff" stroke="#e5e7eb"/><rect width="160" height="14" fill="#f1f5f9"/><path d="M0 14H160M50 14V68M105 14V68M0 32H160M0 50H160" stroke="#e5e7eb"/><text x="6" y="10" font-size="6.5">Geneid</text><text x="56" y="10" font-size="6.5">Ctrl_1</text><text x="111" y="10" font-size="6.5">Ctrl_2</text><text x="6" y="27" font-size="6.5">BRCA1</text><text x="56" y="27" font-size="6.5">1250</text><rect x="50" y="32" width="55" height="18" fill="#dbeafe" stroke="#2563eb"/><text x="56" y="45" font-size="6.5" fill="#1d4ed8">980</text></g>
+                <rect x="10" y="116" width="72" height="12" rx="3" fill="#2563eb"/><text x="18" y="125" font-size="6.5" fill="#fff">Apply</text>
+                <rect x="88" y="116" width="82" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="94" y="125" font-size="6.5" fill="#475569">Download CSV</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">3</text><text x="26" y="154" font-size="9" fill="#475569">清洗 · 提交 · 导出</text>
+              </g>
+            </svg>
+            <div class="fig-cap">TidyPal 分步引导：载入 → 定行名与样本名 → 清洗并提交</div>
+          </div>
+          <h4>怎么用</h4>
+          <ol>
+            <li><b>第 1 步 · 载入。</b>在 <b>Data source</b> 点【Open file…】选 CSV / TSV，或输入 <code>sample/countpal.csv</code> 后点【Load URL】；也可以把文件拖进窗口。载入后左侧出现 <b>Clean &amp; edit</b>，显示行列数。</li>
+            <li><b>第 2 步 · 确认行名。</b>若表里同时有 Gene ID 与 Gene Symbol 列，<b>Row name &amp; gene identifier columns</b> 才显示；选其中一个作为第 1 列，另一个会作为普通列保留。</li>
+            <li><b>第 3 步 · 改样本名。</b>点【Rename columns (sample names)…】开弹窗。手动模式下左列是当前列名、右列填新名，留空表示不改；列多时用筛选框和分页。</li>
+            <li><b>第 4 步 · 批量改名规则。</b>切到 <b>Method 2 · Split by delimiter</b>，填分隔符与“保留第 N 段”，点【Fill to right column →】预览；确认后再【Apply rename】。</li>
+            <li><b>第 5 步 · 直接编辑。</b>右侧是电子表格：双击或按 <kbd>F2</kbd> 改单元格，拖动右下角填充柄可批量填充；列名双击重命名，右键菜单可插入 / 删除行列。</li>
+            <li><b>第 6 步 · 批量清洗。</b>用编辑器菜单依次处理：【Del empty】删空行、【Dedupe】按行名去重、【Trim spaces】清空格、【Find anomaly rows】找列数异常的行；需要查找时按 <kbd>Ctrl</kbd>+<kbd>F</kbd>。</li>
+            <li><b>第 7 步 · 检查结果。</b>编辑器底部状态栏显示行列数和“已修改 / 未修改”；<b>Summary stats</b> 卡片随当前数据刷新。</li>
+            <li><b>第 8 步 · 提交与导出。</b>点底栏【Apply】把编辑结果送入下一步，或【Download CSV】直接保存整理后的矩阵；原文件不会被改写。</li>
+          </ol>
+        </section>
+
+        <section id="quantpal">
+          <h3>QuantPal · 数值转换</h3>
+          <p>QuantPal 只做“输入是什么、长度列是哪列、要转成什么”三件事，并在数学不可逆的方向上禁用选项。</p>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/><rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+              <path d="M10 38H590" stroke="#e5e7eb"/>
+              <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/><text x="86" y="27" font-size="8" fill="#94a3b8">app_quantpal/index.html</text>
+              <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+              <text x="24" y="58" font-size="9" font-weight="600" fill="#0f172a">Data source</text>
+              <text x="24" y="88" font-size="9" font-weight="600" fill="#0f172a">Data type</text><rect x="24" y="96" width="122" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="30" y="108" font-size="8" fill="#64748b">Raw counts</text>
+              <text x="24" y="132" font-size="9" font-weight="600" fill="#0f172a">Gene-length column</text><rect x="24" y="140" width="122" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="30" y="152" font-size="8" fill="#64748b">Length</text>
+              <text x="24" y="180" font-size="9" font-weight="600" fill="#0f172a">Conversion</text><rect x="24" y="188" width="122" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="30" y="200" font-size="8" fill="#7c3aed">TPM</text>
+              <g transform="translate(174,54)" font-size="8" fill="#0f172a"><rect width="404" height="148" fill="#ffffff" stroke="#e5e7eb"/><rect width="404" height="18" fill="#f1f5f9"/><path d="M0 18H404M0 48H404M0 78H404M0 108H404M0 138H404M110 18V148M220 18V148M330 18V148" stroke="#e5e7eb"/><text x="8" y="13">Geneid</text><text x="118" y="13">Ctrl_1</text><text x="228" y="13">Ctrl_2</text><text x="338" y="13">Treat_1</text><text x="8" y="38">BRCA1</text><text x="118" y="38">12.4</text><text x="228" y="38">10.8</text><text x="8" y="68">TP53</text><text x="118" y="68">31.2</text><text x="228" y="68">28.7</text></g>
+            </svg>
+            <div class="fig-cap">QuantPal 缩略示意：左侧声明输入类型、长度列和目标单位，右侧查看换算结果</div>
+          </div>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(10,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">app_quantpal/index.html</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Data type</text>
+                <text x="10" y="48" font-size="6.5" fill="#64748b">Uploaded data</text><rect x="10" y="52" width="160" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="62" font-size="6.5" fill="#0f172a">Raw counts</text>
+                <text x="10" y="80" font-size="6.5" fill="#64748b">Species</text><rect x="10" y="84" width="160" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="94" font-size="6.5" fill="#64748b">Auto-detect</text>
+                <text x="10" y="114" font-size="7" fill="#7c3aed">✓ 输入类型已识别</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">1</text><text x="26" y="154" font-size="9" fill="#475569">声明输入类型</text>
+              </g>
+              <g transform="translate(210,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">长度列与目标单位</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Gene-length column</text>
+                <rect x="10" y="40" width="160" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="50" font-size="6.5" fill="#0f172a">Length (bp)</text>
+                <text x="10" y="72" font-size="7.5" font-weight="600" fill="#0f172a">Conversion</text>
+                <rect x="10" y="78" width="160" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="88" font-size="6.5" fill="#7c3aed">TPM</text>
+                <rect x="10" y="102" width="10" height="10" rx="2" fill="#ffffff" stroke="#cbd5e1"/><text x="26" y="111" font-size="6.5" fill="#64748b">Hide low-expression rows</text>
+                <rect x="10" y="116" width="42" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="125" font-size="6.5" fill="#0f172a">≤ 0</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">2</text><text x="26" y="154" font-size="9" fill="#475569">设长度与换算</text>
+              </g>
+              <g transform="translate(410,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">换算后预览</text>
+                <g transform="translate(10,30)"><rect width="160" height="80" fill="#ffffff" stroke="#e5e7eb"/><rect width="160" height="14" fill="#f1f5f9"/><path d="M0 14H160M0 34H160M0 54H160M0 74H160M60 14V80M110 14V80" stroke="#e5e7eb"/><text x="6" y="10" font-size="6.5">Geneid</text><text x="66" y="10" font-size="6.5">Ctrl_1</text><text x="116" y="10" font-size="6.5">Treat_1</text><text x="6" y="28" font-size="6.5">BRCA1</text><text x="66" y="28" font-size="6.5">12.4</text><text x="116" y="28" font-size="6.5">21.8</text><text x="6" y="48" font-size="6.5">TP53</text><text x="66" y="48" font-size="6.5">31.2</text><text x="116" y="48" font-size="6.5">8.7</text></g>
+                <rect x="10" y="118" width="72" height="12" rx="3" fill="#2563eb"/><text x="18" y="127" font-size="6.5" fill="#fff">Apply</text>
+                <rect x="88" y="118" width="82" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="94" y="127" font-size="6.5" fill="#475569">Download CSV</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">3</text><text x="26" y="154" font-size="9" fill="#475569">核对并导出</text>
+              </g>
+            </svg>
+            <div class="fig-cap">QuantPal 分步引导：声明输入 → 选长度列与目标单位 → 核对结果</div>
+          </div>
+          <h4>怎么用</h4>
+          <ol>
+            <li><b>第 1 步 · 载入矩阵。</b>在 <b>Data source</b> 载入数值矩阵；第一列应是基因名，其余列为样本数值。</li>
+            <li><b>第 2 步 · 声明输入类型。</b>在 <b>Data type → Uploaded data</b> 选 <code>Auto-detect</code> 或手动指定 <code>Raw counts / CPM / TPM / FPKM / Other numeric values</code>；文件名和数值特征不一致时警告图标会提示。</li>
+            <li><b>第 3 步 · 选物种。</b><b>Species</b> 保持 <code>Auto-detect</code> 即可，也可手动选人 / 小鼠；这个选择会配合 ID 查询内置长度表。</li>
+            <li><b>第 4 步 · 选长度列。</b>在 <b>Gene-length column → Length column</b> 选择表内长度列。TPM / FPKM 必须有长度；如果只需 CPM，可留空。</li>
+            <li><b>第 5 步 · 设目标单位。</b>在 <b>Conversion → Convert to</b> 选目标。工具只开放数学可逆方向，例如 raw → CPM / TPM / FPKM，TPM 不能再回到 CPM。</li>
+            <li><b>第 6 步 · 低表达过滤。</b>勾选 <b>Hide low-expression rows</b> 后，在右侧数字框设置阈值；所有样本列都 ≤ 该阈值的行会从当前视图隐藏，基因长度列不参与判断。</li>
+            <li><b>第 7 步 · 核对结果。</b>右侧表格显示换算后的数值，可用 <code>Per page</code> 与 Prev / Next 翻页；状态文字会说明当前用的是哪一列长度。</li>
+            <li><b>第 8 步 · 导出。</b>点【Apply】进入下一步，或【Download CSV】保存转换后的表达矩阵；需要回退时用【Restore】。</li>
+          </ol>
+        </section>
+
+        <section id="degpal">
+          <h3>DEGPal · 差异筛选</h3>
+          <p>输入应是 TPM 矩阵；工具用确定性的 one-vs-rest jackknife 找出“相对其余样本稳健偏离”的基因，不是分组差异表达。</p>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/><rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+              <path d="M10 38H590" stroke="#e5e7eb"/>
+              <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/><text x="86" y="27" font-size="8" fill="#94a3b8">app_degpal/index.html</text>
+              <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+              <text x="24" y="58" font-size="9" font-weight="600" fill="#0f172a">Data source</text>
+              <text x="24" y="88" font-size="9" font-weight="600" fill="#0f172a">Low-expression filter</text><rect x="24" y="96" width="122" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="30" y="108" font-size="8" fill="#64748b">Min TPM 1 · samples 1</text>
+              <text x="24" y="138" font-size="9" font-weight="600" fill="#0f172a">Jackknife parameters</text>
+              <rect x="24" y="148" width="122" height="6" rx="3" fill="#e5e7eb"/><rect x="24" y="148" width="96" height="6" rx="3" fill="#e11d48"/>
+              <text x="24" y="168" font-size="8" fill="#64748b">Support 80% · log2FC 1</text><text x="24" y="184" font-size="8" fill="#64748b">Both · pseudo 0.5</text>
+              <rect x="174" y="52" width="404" height="150" rx="5" fill="#ffffff" stroke="#e5e7eb"/><text x="186" y="70" font-size="10" font-weight="600" fill="#0f172a">DEG list</text>
+              <rect x="430" y="60" width="136" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="438" y="71" font-size="7" fill="#94a3b8">Filter genes…</text>
+              <rect x="174" y="80" width="404" height="16" fill="#f1f5f9"/><g font-size="7" fill="#64748b"><text x="184" y="92">#</text><text x="214" y="92">Gene</text><text x="290" y="92">Samples</text><text x="370" y="92">Max |log2FC|</text><text x="500" y="92">Pass %</text></g>
+              <g font-size="8" fill="#0f172a"><text x="184" y="116">1</text><text x="214" y="116">TP53</text><text x="290" y="116">3</text><text x="370" y="116">2.41</text><text x="500" y="116">100%</text><text x="184" y="142">2</text><text x="214" y="142">BRCA1</text><text x="290" y="142">2</text><text x="370" y="142">1.86</text><text x="500" y="142">80%</text></g>
+            </svg>
+            <div class="fig-cap">DEGPal 缩略示意：左侧设定阈值，右侧直接查看 DEG 名单</div>
+          </div>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(10,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">app_degpal/index.html</text>
+                <rect x="10" y="26" width="160" height="22" rx="4" fill="#eff6ff" stroke="#ffe4e6"/><text x="18" y="41" font-size="8" fill="#e11d48" font-weight="600">Data source</text>
+                <rect x="18" y="58" width="70" height="15" rx="3" fill="#e11d48"/><text x="25" y="69" font-size="7" fill="#fff">Open file…</text>
+                <text x="18" y="90" font-size="7" fill="#64748b">TPM matrix · ≥ 3 samples</text>
+                <rect x="10" y="102" width="160" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="18" y="113" font-size="6.5" fill="#0f172a">Low-expression filter</text><text x="18" y="123" font-size="6" fill="#64748b">☐ Min TPM 1 · Min samples 1</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">1</text><text x="26" y="154" font-size="9" fill="#475569">载入 TPM 矩阵</text>
+              </g>
+              <g transform="translate(210,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">Jackknife 参数</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Jackknife parameters</text>
+                <text x="10" y="50" font-size="6.5" fill="#64748b">Support</text><rect x="54" y="42" width="100" height="6" rx="3" fill="#e5e7eb"/><rect x="54" y="42" width="80" height="6" rx="3" fill="#e11d48"/><text x="150" y="50" font-size="6.5" fill="#0f172a">80%</text>
+                <text x="10" y="68" font-size="6.5" fill="#64748b">Fold change (log2)</text><rect x="118" y="60" width="36" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="124" y="69" font-size="6.5" fill="#0f172a">1</text>
+                <text x="10" y="88" font-size="6.5" fill="#64748b">Direction</text><rect x="70" y="80" width="84" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="76" y="89" font-size="6.5" fill="#0f172a">Both directions</text>
+                <text x="10" y="108" font-size="6.5" fill="#64748b">Pseudo count</text><rect x="118" y="100" width="36" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="124" y="109" font-size="6.5" fill="#0f172a">0.5</text>
+                <rect x="10" y="118" width="160" height="12" rx="3" fill="#e11d48"/><text x="58" y="127" font-size="6.5" fill="#fff">Find DEGs</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">2</text><text x="26" y="154" font-size="9" fill="#475569">设阈值并运行</text>
+              </g>
+              <g transform="translate(410,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">DEG list</text>
+                <rect x="10" y="26" width="160" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="35" font-size="6.5" fill="#94a3b8">Filter genes…</text>
+                <g transform="translate(10,44)"><rect width="160" height="68" fill="#ffffff" stroke="#e5e7eb"/><rect width="160" height="14" fill="#f1f5f9"/><path d="M0 14H160M0 34H160M0 54H160M28 14V68M78 14V68M120 14V68" stroke="#e5e7eb"/><text x="4" y="10" font-size="6">#</text><text x="34" y="10" font-size="6">Gene</text><text x="84" y="10" font-size="6">Samples</text><text x="126" y="10" font-size="6">Pass %</text><text x="4" y="28" font-size="6.5">1</text><text x="34" y="28" font-size="6.5">TP53</text><text x="84" y="28" font-size="6.5">3</text><text x="126" y="28" font-size="6.5">100%</text><text x="4" y="48" font-size="6.5">2</text><text x="34" y="48" font-size="6.5">BRCA1</text><text x="84" y="48" font-size="6.5">2</text><text x="126" y="48" font-size="6.5">80%</text></g>
+                <text x="10" y="126" font-size="6" fill="#64748b">DEG list · TXT + DEG matrix · CSV</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">3</text><text x="26" y="154" font-size="9" fill="#475569">读名单并导出</text>
+              </g>
+            </svg>
+            <div class="fig-cap">DEGPal 分步引导：载入 TPM → 设定 jackknife 阈值 → 查看名单与导出</div>
+          </div>
+          <h4>怎么用</h4>
+          <ol>
+            <li><b>第 1 步 · 准备 TPM。</b>先用 QuantPal 把 raw counts 转成 TPM，再在 DEGPal 的 <b>Data source</b> 载入该矩阵；第一列是基因名，其余至少 3 个数值列作为样本。</li>
+            <li><b>第 2 步 · 预过滤低表达。</b>需要时勾选 <b>Low-expression filter</b>，填 <code>Min TPM</code> 与 <code>Min samples</code>。关闭时两个输入框禁用，默认不预过滤。</li>
+            <li><b>第 3 步 · 设支持率。</b><b>Support</b> 默认 80%：一个基因要在至少 80% 的留一轮背景比较中达标，才算该样本的命中。</li>
+            <li><b>第 4 步 · 设变化阈值。</b><code>Fold change (log2)</code> 默认 1（约 2 倍），<b>Direction</b> 可选 <code>Both directions / Higher / Lower</code>；<code>Pseudo count</code> 默认 0.5，避免零值除零。</li>
+            <li><b>第 5 步 · 运行。</b>点【Find DEGs】。工具对每个样本做一次 one-vs-rest 比较，再留一重算背景中位数；改参数后会自动重跑。</li>
+            <li><b>第 6 步 · 读结果。</b>右侧 <b>DEG list</b> 列出 <code># / Gene / Samples / Max |log2FC| / log2FC / Top sample / Pass %</code>；按命中样本数、最大变化、基因名排序，最多显示前 2000 条。</li>
+            <li><b>第 7 步 · 过滤名单。</b>名单上方有基因名过滤框，只影响右侧查看，不影响导出内容。</li>
+            <li><b>第 8 步 · 导出两个产物。</b>底栏【Download DEG list】保存 TXT 基因名单；【Download DEG matrix】保存命中基因 × 样本的子矩阵 CSV，可以直接交给 ClusterPal。</li>
+          </ol>
+        </section>
+
+        <section id="ensemblpal">
+          <h3>EnsemblPal · 基因标识转换</h3>
+          <p>这是一个独立的注释工具：只读第一列的 Ensembl Gene ID，用站点内置的本地映射表转成 Gene Symbol，不做数值计算。</p>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/><rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+              <path d="M10 38H590" stroke="#e5e7eb"/>
+              <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/><text x="86" y="27" font-size="8" fill="#94a3b8">app_ensemblpal/index.html</text>
+              <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+              <text x="24" y="58" font-size="9" font-weight="600" fill="#0f172a">Data source</text>
+              <text x="24" y="88" font-size="9" font-weight="600" fill="#0f172a">Species</text><rect x="24" y="96" width="122" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="30" y="108" font-size="8" fill="#64748b">Auto-detect</text>
+              <text x="24" y="138" font-size="9" font-weight="600" fill="#0f172a">Mapping source</text><text x="28" y="158" font-size="8" fill="#0891b2">☑ biomaRt</text><text x="28" y="174" font-size="8" fill="#0891b2">☑ org.*.eg.db</text>
+              <text x="24" y="198" font-size="8" fill="#64748b">Rows / Mapped / Unmapped</text>
+              <g transform="translate(174,54)" font-size="8" fill="#0f172a"><rect width="404" height="146" fill="#ffffff" stroke="#e5e7eb"/><rect width="404" height="18" fill="#f1f5f9"/><path d="M0 18H404M0 48H404M0 78H404M0 108H404M0 138H404M150 18V146M270 18V146" stroke="#e5e7eb"/><text x="8" y="13">Gene id</text><text x="158" y="13">gene_symbol</text><text x="278" y="13">Ctrl_1</text><text x="8" y="38">ENSG00000139618</text><text x="158" y="38" fill="#0891b2">BRCA2</text><text x="8" y="68">ENSG00000141510</text><text x="158" y="68" fill="#0891b2">TP53</text></g>
+            </svg>
+            <div class="fig-cap">EnsemblPal 缩略示意：物种与两轮映射源在左侧，右侧是替换或新增符号列后的预览</div>
+          </div>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(10,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">app_ensemblpal/index.html</text>
+                <rect x="10" y="26" width="160" height="22" rx="4" fill="#eff6ff" stroke="#cffafe"/><text x="18" y="41" font-size="8" fill="#0891b2" font-weight="600">Data source</text>
+                <rect x="18" y="58" width="70" height="15" rx="3" fill="#0891b2"/><text x="25" y="69" font-size="7" fill="#fff">Open file…</text>
+                <text x="18" y="90" font-size="6.5" fill="#64748b">CSV / TSV · first col = ENSG / ENSMUSG</text>
+                <text x="18" y="112" font-size="7" fill="#0891b2">✓ Species auto-detected: Human</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">1</text><text x="26" y="154" font-size="9" fill="#475569">载入 ID 矩阵</text>
+              </g>
+              <g transform="translate(210,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">映射设置</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Mapping source</text>
+                <text x="18" y="52" font-size="7" fill="#0891b2">☑ biomaRt</text><text x="18" y="68" font-size="7" fill="#0891b2">☑ org.*.eg.db</text>
+                <text x="18" y="86" font-size="6.5" fill="#64748b">Round 1 → Round 2 fills misses</text>
+                <text x="10" y="108" font-size="7.5" font-weight="600" fill="#0f172a">Output row names</text>
+                <rect x="10" y="114" width="160" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="124" font-size="6.5" fill="#0f172a">Gene Symbol (replace row names)</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">2</text><text x="26" y="154" font-size="9" fill="#475569">选映射与输出</text>
+              </g>
+              <g transform="translate(410,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">映射后预览</text>
+                <g transform="translate(10,28)"><rect width="160" height="80" fill="#ffffff" stroke="#e5e7eb"/><rect width="160" height="14" fill="#f1f5f9"/><path d="M0 14H160M0 34H160M0 54H160M0 74H160M95 14V80" stroke="#e5e7eb"/><text x="6" y="10" font-size="6">Gene id</text><text x="101" y="10" font-size="6">Ctrl_1</text><text x="6" y="28" font-size="6">ENSG…39618</text><text x="6" y="48" font-size="6">ENSG…41510</text><text x="6" y="68" font-size="6">ENSG…00001</text></g>
+                <rect x="10" y="116" width="160" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="125" font-size="6.5" fill="#475569">Download CSV</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">3</text><text x="26" y="154" font-size="9" fill="#475569">预览并保存</text>
+              </g>
+            </svg>
+            <div class="fig-cap">EnsemblPal 分步引导：载入 Ensembl ID → 选择映射轮次与输出 → 预览并下载</div>
+          </div>
+          <h4>怎么用</h4>
+          <ol>
+            <li><b>第 1 步 · 载入文件。</b>在 <b>Data source</b> 选 CSV / TSV，或输入 URL 后点【Load URL】；第一列必须是 <code>ENSG…</code> 或 <code>ENSMUSG…</code>，其余列会原样保留。</li>
+            <li><b>第 2 步 · 看物种识别。</b>载入后 <b>Species</b> 卡片出现，工具按第一列前缀自动判断人 / 小鼠；如果不对，手动切换即可。</li>
+            <li><b>第 3 步 · 选输出方式。</b>在 <b>Mapping source</b> 的 <code>Output row names</code> 选择：默认 <code>Gene Symbol (replace row names)</code> 直接替换第一列；也可选保留 ID 并新增 <code>gene_symbol</code> 列。</li>
+            <li><b>第 4 步 · 保留两轮映射。</b>默认 <code>biomaRt</code> 与 <code>org.*.eg.db</code> 都勾选：第一轮先查 biomaRt，第二轮只补第一轮未命中的行，已变成 Symbol 的行不会重复处理。</li>
+            <li><b>第 5 步 · 看映射状态。</b>每个映射源旁会显示命中数和状态；<b># Rows / Mapped / Unmapped</b> 统计卡给出总行数、已映射与未映射数。</li>
+            <li><b>第 6 步 · 核对预览。</b>右侧表格显示映射结果；若选择新增列模式，表头会出现 <code>gene_symbol</code>。未命中的行保留原 ID。</li>
+            <li><b>第 7 步 · 翻页检查。</b>用 <code>Per page</code>（100 / 200 / 500 / 2000 / All）和 Prev / Next 浏览大表。</li>
+            <li><b>第 8 步 · 导出。</b>点底栏【Download CSV】保存带 BOM 的逗号分隔文件。映射表来自本地 <code>maps/</code>，请通过 <code>http://localhost</code> 打开页面，不要直接双击 <code>file://</code>。</li>
+          </ol>
+        </section>
+
+        <section id="filterpal">
+          <h3>FilterPal · 基因与样本筛选</h3>
+          <p>FilterPal 用“粘贴名单”或“勾选列表”两种方式取子集，并额外提供假基因过滤。</p>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/><rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+              <path d="M10 38H590" stroke="#e5e7eb"/>
+              <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/><text x="86" y="27" font-size="8" fill="#94a3b8">app_filterpal/index.html</text>
+              <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+              <text x="24" y="58" font-size="9" font-weight="600" fill="#0f172a">Data source</text>
+              <text x="24" y="86" font-size="9" font-weight="600" fill="#0f172a">Sample filter</text><rect x="24" y="94" width="56" height="14" rx="3" fill="#d1fae5"/><text x="32" y="105" font-size="7" fill="#0f9d76">Paste</text><rect x="86" y="94" width="56" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="94" y="105" font-size="7" fill="#64748b">Check</text>
+              <text x="24" y="130" font-size="9" font-weight="600" fill="#0f172a">Pseudogene filter</text><text x="28" y="146" font-size="8" fill="#64748b">☑ Enable · Species</text>
+              <text x="24" y="174" font-size="9" font-weight="600" fill="#0f172a">GOI filter</text><rect x="24" y="182" width="56" height="14" rx="3" fill="#d1fae5"/><text x="32" y="193" font-size="7" fill="#0f9d76">Paste</text><rect x="86" y="182" width="56" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="94" y="193" font-size="7" fill="#64748b">Check</text>
+              <g transform="translate(174,54)" font-size="8" fill="#0f172a"><rect width="404" height="148" fill="#ffffff" stroke="#e5e7eb"/><rect width="404" height="18" fill="#f1f5f9"/><path d="M0 18H404M0 48H404M0 78H404M0 108H404M0 138H404M110 18V148M220 18V148M330 18V148" stroke="#e5e7eb"/><text x="8" y="13">Geneid</text><text x="118" y="13">Ctrl_1</text><text x="228" y="13">Treat_1</text><text x="338" y="13">Treat_2</text><text x="8" y="38">BRCA1</text><text x="8" y="68">TP53</text><text x="8" y="98">MYC</text><text x="8" y="128">EGFR</text></g>
+            </svg>
+            <div class="fig-cap">FilterPal 缩略示意：样本、假基因、GOI 三道过滤，右侧实时预览剩余行</div>
+          </div>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(10,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">app_filterpal/index.html</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Sample filter</text>
+                <rect x="10" y="40" width="80" height="14" rx="3" fill="#d1fae5"/><text x="30" y="50" font-size="6.5" fill="#0f9d76">Paste</text>
+                <rect x="94" y="40" width="76" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="112" y="50" font-size="6.5" fill="#64748b">Check</text>
+                <rect x="10" y="62" width="160" height="44" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="18" y="76" font-size="6.5" fill="#0f172a">Ctrl_1</text><text x="18" y="90" font-size="6.5" fill="#0f172a">Treat_1</text><text x="18" y="102" font-size="6.5" fill="#94a3b8">Treat_2 · Treat_3</text>
+                <text x="10" y="122" font-size="6.5" fill="#64748b">2 / 4 cols · Apply / Clear</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">1</text><text x="26" y="154" font-size="9" fill="#475569">筛样本</text>
+              </g>
+              <g transform="translate(210,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">假基因与 GOI</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Pseudogene filter</text>
+                <text x="18" y="50" font-size="6.5" fill="#0f9d76">☑ Enable · Species: Auto</text>
+                <text x="10" y="72" font-size="7.5" font-weight="600" fill="#0f172a">GOI filter</text>
+                <rect x="10" y="78" width="80" height="14" rx="3" fill="#d1fae5"/><text x="30" y="88" font-size="6.5" fill="#0f9d76">Paste</text>
+                <rect x="94" y="78" width="76" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="112" y="88" font-size="6.5" fill="#64748b">Check</text>
+                <rect x="10" y="100" width="160" height="28" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="18" y="112" font-size="6.5" fill="#0f172a">BRCA1</text><text x="18" y="124" font-size="6.5" fill="#0f172a">TP53</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">2</text><text x="26" y="154" font-size="9" fill="#475569">去假基因 · 筛基因</text>
+              </g>
+              <g transform="translate(410,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">筛选结果</text>
+                <g transform="translate(10,28)"><rect width="160" height="80" fill="#ffffff" stroke="#e5e7eb"/><rect width="160" height="14" fill="#f1f5f9"/><path d="M0 14H160M0 34H160M0 54H160M0 74H160M70 14V80M120 14V80" stroke="#e5e7eb"/><text x="6" y="10" font-size="6">Geneid</text><text x="76" y="10" font-size="6">Ctrl_1</text><text x="126" y="10" font-size="6">Treat_1</text><text x="6" y="28" font-size="6.5">BRCA1</text><text x="6" y="48" font-size="6.5">TP53</text><text x="6" y="68" font-size="6.5">MYC</text></g>
+                <text x="10" y="122" font-size="6" fill="#64748b">Download CSV · pseudo CSV if hit</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">3</text><text x="26" y="154" font-size="9" fill="#475569">核对并导出</text>
+              </g>
+            </svg>
+            <div class="fig-cap">FilterPal 分步引导：筛样本 → 去假基因与筛 GOI → 核对结果并导出</div>
+          </div>
+          <h4>怎么用</h4>
+          <ol>
+            <li><b>第 1 步 · 载入矩阵。</b>在 <b>Data source</b> 载入上一步处理过的表达矩阵；右侧立即显示可筛选的表格。</li>
+            <li><b>第 2 步 · 选择样本模式。</b><b>Sample filter</b> 默认是 <code>Check</code>：搜索框实时过滤样本名，用 <b>Select all / Select none / Invert</b> 快速勾选；取消勾选的列会从主表和后续绘图中移除。</li>
+            <li><b>第 3 步 · 或粘贴样本名。</b>切到 <code>Paste</code>，一行一个或用逗号 / 空格 / Tab 分隔；点【Apply】或失焦即生效，未找到的名字会在卡片底部列出，不会报错。</li>
+            <li><b>第 4 步 · 去假基因。</b>在 <b>Pseudogene filter</b> 勾选 <code>Enable</code>，物种通常保持 <code>Auto-detect</code>；工具先按 Ensembl ID、再按清洗后的 Gene Symbol 移除假基因行。</li>
+            <li><b>第 5 步 · 选择 GOI 模式。</b><b>GOI filter</b> 默认是 <code>Paste</code>：每行一个基因名；<code>Check</code> 模式则从已有行名里勾选，两种模式切换不会丢失筛选状态。</li>
+            <li><b>第 6 步 · 利用别名匹配。</b>GOI 支持精确名、去杠归一（<code>PD-L1</code> ≈ <code>PDL1</code>）和别名表（<code>PDL1</code> ↔ <code>CD274</code>）；未命中的基因只显示为提示。</li>
+            <li><b>第 7 步 · 看预览。</b>右侧表格显示当前筛选结果，底部有 <code>Per page</code> 与 Prev / Next；<code>0 / 0 cols</code> 和命中数提示会随操作更新。</li>
+            <li><b>第 8 步 · 导出。</b>底栏【Download CSV】保存主结果，文件名以 <code>countpal_filterpal</code> 开头；若假基因过滤命中，还会额外导出一份 pseudo CSV。</li>
+          </ol>
+        </section>
+
+        <section id="heatpal">
+          <h3>HeatPal · 热图绘制</h3>
+          <p>HeatPal 的参数较多，但都按“数据 → 外观 → 标签 → 聚类 → 顺序 → 下载”的顺序排在左侧。</p>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/><rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+              <path d="M10 38H590" stroke="#e5e7eb"/>
+              <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/><text x="86" y="27" font-size="8" fill="#94a3b8">app_heatpal/index.html</text>
+              <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+              <g font-size="8" fill="#64748b"><text x="24" y="56">Data params</text><text x="24" y="78">Cell size &amp; border</text><text x="24" y="100">Gradient</text><text x="24" y="122">Column name</text><text x="24" y="144">Row name</text><text x="24" y="166">Clustering</text><text x="24" y="188">Row / Column order</text><text x="24" y="210">Download</text></g>
+              <g transform="translate(200,62)"><text x="0" y="-10" font-size="7" fill="#64748b">Ctrl_1</text><text x="34" y="-10" font-size="7" fill="#64748b">Ctrl_2</text><text x="68" y="-10" font-size="7" fill="#64748b">Treat_1</text><text x="102" y="-10" font-size="7" fill="#64748b">Treat_2</text><path d="M12 0V100V6H120" fill="none" stroke="#94a3b8"/><path d="M0 0H120V100H0Z" fill="none"/>
+              <rect x="12" y="6" width="27" height="20" fill="#2563eb"/><rect x="39" y="6" width="27" height="20" fill="#3b82f6"/><rect x="66" y="6" width="27" height="20" fill="#fbbf24"/><rect x="93" y="6" width="27" height="20" fill="#f59e0b"/>
+              <rect x="12" y="26" width="27" height="20" fill="#1d4ed8"/><rect x="39" y="26" width="27" height="20" fill="#60a5fa"/><rect x="66" y="26" width="27" height="20" fill="#fde68a"/><rect x="93" y="26" width="27" height="20" fill="#ea580c"/>
+              <rect x="12" y="46" width="27" height="20" fill="#0f172a"/><rect x="39" y="46" width="27" height="20" fill="#1e40af"/><rect x="66" y="46" width="27" height="20" fill="#dc2626"/><rect x="93" y="46" width="27" height="20" fill="#7f1d1d"/>
+              <rect x="12" y="66" width="27" height="20" fill="#1e3a8a"/><rect x="39" y="66" width="27" height="20" fill="#2563eb"/><rect x="66" y="66" width="27" height="20" fill="#fb923c"/><rect x="93" y="66" width="27" height="20" fill="#991b1b"/>
+              <rect x="146" y="6" width="10" height="80" fill="#ffffff" stroke="#cbd5e1"/><rect x="146" y="6" width="10" height="40" fill="#dc2626"/><rect x="146" y="46" width="10" height="40" fill="#2563eb"/>
+              <text x="146" y="96" font-size="7" fill="#64748b">low → high</text></g>
+              <g fill="#f8fafc" stroke="#e5e7eb"><rect x="176" y="196" width="20" height="16" rx="3"/><rect x="202" y="196" width="40" height="16" rx="3"/><rect x="248" y="196" width="20" height="16" rx="3"/><rect x="274" y="196" width="24" height="16" rx="3"/></g>
+              <g font-size="8" fill="#64748b"><text x="184" y="207">−</text><text x="212" y="207">100%</text><text x="256" y="207">+</text><text x="280" y="207">fit</text></g>
+            </svg>
+            <div class="fig-cap">HeatPal 缩略示意：左侧参数卡片，右侧 canvas 热图与缩放按钮</div>
+          </div>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(10,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">app_heatpal/index.html</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Data params</text>
+                <text x="18" y="50" font-size="6.5" fill="#e0621f">☑ log₂(x + 1) transform</text>
+                <text x="18" y="66" font-size="6.5" fill="#64748b">Normalize: z-score</text>
+                <text x="18" y="82" font-size="6.5" fill="#64748b">☑ By row total　☑ By column total</text>
+                <text x="10" y="106" font-size="7.5" font-weight="600" fill="#0f172a">Cell size &amp; border</text>
+                <text x="18" y="122" font-size="6.5" fill="#64748b">Width 18 · Height 18 · Border 1</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">1</text><text x="26" y="154" font-size="9" fill="#475569">定数据与格子</text>
+              </g>
+              <g transform="translate(210,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">颜色与标签</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Gradient</text>
+                <rect x="10" y="40" width="160" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="16" y="50" font-size="6.5" fill="#0f172a">RdBu</text>
+                <rect x="10" y="62" width="160" height="10" fill="url(#hg1)"/><defs><linearGradient id="hg1"><stop offset="0" stop-color="#dc2626"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+                <text x="10" y="88" font-size="6.5" fill="#64748b">Position: Right · W 12 · L 0</text>
+                <text x="10" y="110" font-size="7.5" font-weight="600" fill="#0f172a">Column / Row name</text>
+                <text x="18" y="126" font-size="6.5" fill="#64748b">Up · Left · All / Ident lead-out</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">2</text><text x="26" y="154" font-size="9" fill="#475569">配色与标签</text>
+              </g>
+              <g transform="translate(410,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">聚类与导出</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Clustering</text>
+                <text x="18" y="50" font-size="6.5" fill="#e0621f">☑ Rows　☑ Cols</text><text x="18" y="64" font-size="6.5" fill="#64748b">Dendrogram · 1−Pearson</text>
+                <text x="10" y="86" font-size="6.5" fill="#64748b">Row / Column order 自动隐藏</text>
+                <g transform="translate(20,94)"><rect width="12" height="12" fill="#dc2626"/><rect x="12" width="12" height="12" fill="#fb923c"/><rect x="24" width="12" height="12" fill="#fef3c7"/><rect x="36" width="12" height="12" fill="#93c5fd"/><rect x="48" width="12" height="12" fill="#1d4ed8"/></g>
+                <text x="10" y="124" font-size="6" fill="#64748b">Redraw · Download PNG · matrix CSV</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">3</text><text x="26" y="154" font-size="9" fill="#475569">聚类并导出</text>
+              </g>
+            </svg>
+            <div class="fig-cap">HeatPal 分步引导：定数据参数 → 配色与标签 → 聚类顺序并导出</div>
+          </div>
+          <h4>怎么用</h4>
+          <ol>
+            <li><b>第 1 步 · 载入数据。</b>在 <b>Data source</b> 载入 FilterPal 筛好的矩阵；右侧立即出现热图，默认已经做了 <code>log₂(x+1)</code> 与行 z-score。</li>
+            <li><b>第 2 步 · 定数据参数。</b>在 <b>Data params</b> 决定要不要保留 <b>log₂(x+1) transform</b>，把 <b>Normalize</b> 设为 <code>z-score / 0-1 / None</code>，并勾选是否按行 / 列总表达量排序。</li>
+            <li><b>第 3 步 · 调格子与边框。</b><b>Cell size &amp; border</b> 中宽默认 18、高默认 18；基因很多时把高度调到 1 可变成细条。边框颜色默认 <code>#cbd5e1</code>，粗细 0 表示不要边框。</li>
+            <li><b>第 4 步 · 选色卡。</b><b>Gradient → Palette</b> 提供 RdBu 等 5 种发散色卡、7 种顺序色卡，以及 <code>Custom (3-color)</code>；自定义时填 low / mid / high 三个颜色。</li>
+            <li><b>第 5 步 · 放色阶。</b><code>Position</code> 可选 Right / Down / Left / Up / Hide；<code>W</code> 是厚度，<code>L</code> 是沿热图方向的长度，0 表示自动。</li>
+            <li><b>第 6 步 · 设行列名。</b><b>Column name</b> 控制显示与上 / 下位置；<b>Row name</b> 的 <code>Ident line lead-out</code> 可以只把你粘贴的基因名用引出线标出，适合行数很多的热图。</li>
+            <li><b>第 7 步 · 决定顺序。</b>不聚类时用 <b>Row order / Column order</b> 选原序、按表达量或手动拖拽；一旦开启对应聚类，这张顺序卡会自动隐藏。</li>
+            <li><b>第 8 步 · 聚类与缩放。</b><b>Clustering</b> 中打开行 / 列聚类，调树的位置、宽度和线宽；画布左下角用 <b>− / 100% / + / fit / reset</b> 浏览大图。</li>
+            <li><b>第 9 步 · 导出。</b>点 <b>Download</b> 卡片里的【Redraw】更新离屏图，再点【Download PNG】保存；底栏【Download plotted matrix (CSV)】保存当前绘图矩阵。PNG DPI 在全局设置里调整。</li>
+          </ol>
+        </section>
+
+        <section id="clusterpal">
+          <h3>ClusterPal · 层次聚类</h3>
+          <p>ClusterPal 在矩阵的行列两个方向做层次聚类，并把树状图、切树色条和热图画在同一张 canvas 上。</p>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/><rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+              <path d="M10 38H590" stroke="#e5e7eb"/>
+              <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/><text x="86" y="27" font-size="8" fill="#94a3b8">app_clusterpal/index.html</text>
+              <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+              <g font-size="8" fill="#64748b"><text x="24" y="58">Data source</text><text x="24" y="84" font-weight="600" fill="#0f172a">Matrix</text><text x="28" y="100">log2(x+1) · Top 1000</text><text x="24" y="126" font-weight="600" fill="#0f172a">Hierarchical clustering</text><text x="28" y="142">Rows / Cols · Pearson</text><text x="28" y="156">Average linkage</text><text x="24" y="182" font-weight="600" fill="#0f172a">Cut tree</text><text x="28" y="198">Row k / Column k</text></g>
+              <g transform="translate(220,62)"><path d="M0 0V100V-8H118" fill="none" stroke="#94a3b8"/><rect x="10" y="0" width="24" height="20" fill="#2563eb"/><rect x="34" y="0" width="24" height="20" fill="#60a5fa"/><rect x="58" y="0" width="24" height="20" fill="#fcd34d"/><rect x="82" y="0" width="24" height="20" fill="#dc2626"/><rect x="10" y="20" width="24" height="20" fill="#1d4ed8"/><rect x="34" y="20" width="24" height="20" fill="#3b82f6"/><rect x="58" y="20" width="24" height="20" fill="#fbbf24"/><rect x="82" y="20" width="24" height="20" fill="#991b1b"/><rect x="10" y="40" width="24" height="20" fill="#0f172a"/><rect x="34" y="40" width="24" height="20" fill="#1e40af"/><rect x="58" y="40" width="24" height="20" fill="#f59e0b"/><rect x="82" y="40" width="24" height="20" fill="#7f1d1d"/><rect x="10" y="60" width="24" height="20" fill="#1e3a8a"/><rect x="34" y="60" width="24" height="20" fill="#2563eb"/><rect x="58" y="60" width="24" height="20" fill="#fb923c"/><rect x="82" y="60" width="24" height="20" fill="#450a0a"/><rect x="118" y="0" width="6" height="20" fill="#2563eb"/><rect x="118" y="20" width="6" height="20" fill="#dc2626"/><rect x="118" y="40" width="6" height="20" fill="#fbbf24"/><rect x="118" y="60" width="6" height="20" fill="#7f1d1d"/></g>
+              <g fill="#f8fafc" stroke="#e5e7eb"><rect x="390" y="196" width="20" height="16" rx="3"/><rect x="416" y="196" width="40" height="16" rx="3"/><rect x="462" y="196" width="20" height="16" rx="3"/></g>
+              <g font-size="8" fill="#64748b"><text x="398" y="207">Fit</text><text x="428" y="207">100%</text><text x="470" y="207">+</text></g>
+            </svg>
+            <div class="fig-cap">ClusterPal 缩略示意：行列树状图 + 切树色条 + 热图，左侧控制矩阵与聚类方式</div>
+          </div>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(10,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">app_clusterpal/index.html</text>
+                <rect x="10" y="26" width="160" height="22" rx="4" fill="#eff6ff" stroke="#ccfbf1"/><text x="18" y="41" font-size="8" fill="#0f766e" font-weight="600">Data source</text>
+                <text x="10" y="64" font-size="7.5" font-weight="600" fill="#0f172a">Matrix</text>
+                <text x="18" y="80" font-size="6.5" fill="#64748b">Clustering values</text><rect x="100" y="72" width="70" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="106" y="81" font-size="6.5" fill="#0f172a">log2(x+1)</text>
+                <text x="18" y="100" font-size="6.5" fill="#64748b">Variable rows</text><rect x="100" y="92" width="70" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="106" y="101" font-size="6.5" fill="#0f172a">Top 1,000</text>
+                <text x="10" y="122" font-size="6.5" fill="#64748b">识别数值列 · 至少 2 行 × 2 样本</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">1</text><text x="26" y="154" font-size="9" fill="#475569">载入并定矩阵</text>
+              </g>
+              <g transform="translate(210,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">聚类与切树</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Hierarchical clustering</text>
+                <text x="18" y="50" font-size="6.5" fill="#0f766e">☑ Rows　☑ Cols</text>
+                <text x="18" y="66" font-size="6.5" fill="#64748b">1 − Pearson · Average</text>
+                <rect x="10" y="76" width="160" height="12" rx="3" fill="#0f766e"/><text x="56" y="85" font-size="6.5" fill="#fff">Run clustering</text>
+                <text x="10" y="104" font-size="7.5" font-weight="600" fill="#0f172a">Cut tree</text>
+                <text x="18" y="120" font-size="6.5" fill="#64748b">Row k: 3　Column k: 2</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">2</text><text x="26" y="154" font-size="9" fill="#475569">聚类并切树</text>
+              </g>
+              <g transform="translate(410,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">显示与导出</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Heatmap display</text>
+                <text x="18" y="50" font-size="6.5" fill="#64748b">☑ Row Z-score　−2 … 2</text>
+                <text x="18" y="66" font-size="6.5" fill="#64748b">☑ Row tree　☑ Col tree</text>
+                <g transform="translate(24,76)"><rect width="18" height="14" fill="#2563eb"/><rect x="18" width="18" height="14" fill="#93c5fd"/><rect x="36" width="18" height="14" fill="#fef3c7"/><rect x="54" width="18" height="14" fill="#dc2626"/><rect x="72" width="18" height="14" fill="#7f1d1d"/></g>
+                <text x="10" y="110" font-size="6" fill="#64748b">PNG · matrix CSV · membership CSV</text>
+                <text x="10" y="124" font-size="6" fill="#64748b">Fit / − / + · wheel zoom · drag</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">3</text><text x="26" y="154" font-size="9" fill="#475569">调显示并导出</text>
+              </g>
+            </svg>
+            <div class="fig-cap">ClusterPal 分步引导：定矩阵 → 聚类与切树 → 调显示并导出三类结果</div>
+          </div>
+          <h4>怎么用</h4>
+          <ol>
+            <li><b>第 1 步 · 载入数值矩阵。</b>在 <b>Data source</b> 载入 CSV / TSV；第一列是行名，至少 2 行、2 个数值列。工具自动识别数字列并排除长度列 / 非数值列。</li>
+            <li><b>第 2 步 · 处理大矩阵。</b><b>Matrix</b> 卡片默认对聚类值做 <code>log2(x+1)</code>，并只取方差最大的 <code>Top 1,000</code> 行；可改成原值，或选 All ≤2000 / Top 250 / 500 / 1500 / 2000。</li>
+            <li><b>第 3 步 · 选距离与连接方式。</b><b>Hierarchical clustering</b> 的行列可分别开关；距离默认 <code>1 − Pearson</code>，可选 Euclidean / Manhattan / Cosine；linkage 默认 <code>Average</code>，可选 Complete / Single。</li>
+            <li><b>第 4 步 · 运行聚类。</b>点【Run clustering】。载入后通常会先自动跑一次；改换参数会在 180 ms 防抖后重算，重算遮罩里有进度和 Cancel。</li>
+            <li><b>第 5 步 · 切树看簇。</b>在 <b>Cut tree</b> 填 <code>Row k</code> / <code>Column k</code>（≥2）；色条会按簇上色，簇号从 1 开始，同时启用成员表导出。</li>
+            <li><b>第 6 步 · 调热图显示。</b><b>Heatmap display</b> 控制行 Z-score、色域（默认 −2 到 2）、低 / 中 / 高色、格宽格高、树高、行列树与标签；行数很多时标签会自动禁用。</li>
+            <li><b>第 7 步 · 浏览大图。</b>画布里用滚轮缩放、拖拽平移、双击适配；左下角还有 <b>Fit / − / +</b> 按钮。</li>
+            <li><b>第 8 步 · 导出。</b>底栏【Download PNG】保存热图；【Clustered matrix CSV】保存按树序重排的原始数值；【Cluster membership CSV】保存 <code>axis,name,order,cluster</code> 成员表，只有切树后才可用。</li>
+          </ol>
+        </section>
+
+        <section id="vennpal">
+          <h3>VennPal · 韦恩图绘制</h3>
+          <p>VennPal 不需要上传文件：直接在左侧填写集合及其元素，右侧生成 SVG。同名元素出现在多个集合时自动进入交集。</p>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="10" width="580" height="216" rx="8" fill="#ffffff" stroke="#e5e7eb"/><rect x="10" y="10" width="580" height="28" rx="8" fill="#f8fafc"/><rect x="10" y="30" width="580" height="8" fill="#f8fafc"/>
+              <path d="M10 38H590" stroke="#e5e7eb"/>
+              <rect x="76" y="17" width="250" height="14" rx="7" fill="#ffffff" stroke="#e5e7eb"/><text x="86" y="27" font-size="8" fill="#94a3b8">app_vennpal/index.html</text>
+              <rect x="10" y="38" width="150" height="188" fill="#fbfcfe"/><path d="M160 38V226" stroke="#e5e7eb"/>
+              <text x="24" y="58" font-size="9" font-weight="600" fill="#0f172a">Sets</text>
+              <text x="24" y="78" font-size="8" fill="#64748b">Show as: Counts / Elements</text><text x="24" y="94" font-size="8" fill="#64748b">Number of sets: 3</text>
+              <rect x="22" y="104" width="126" height="26" rx="4" fill="#ffffff" stroke="#e5e7eb"/><text x="30" y="120" font-size="8" fill="#6366f1">● Set A</text><text x="104" y="120" font-size="7" fill="#94a3b8">3 items</text>
+              <rect x="22" y="136" width="126" height="26" rx="4" fill="#ffffff" stroke="#e5e7eb"/><text x="30" y="152" font-size="8" fill="#e0621f">● Set B</text><text x="104" y="152" font-size="7" fill="#94a3b8">4 items</text>
+              <text x="24" y="182" font-size="9" font-weight="600" fill="#0f172a">Outline shape / Display</text>
+              <g transform="translate(390,128)"><circle cx="-42" cy="0" r="62" fill="#6366f1" fill-opacity="0.28" stroke="#6366f1"/><circle cx="42" cy="0" r="62" fill="#e0621f" fill-opacity="0.28" stroke="#e0621f"/><text x="-38" y="4" font-size="10" fill="#0f172a" text-anchor="middle">3</text><text x="38" y="4" font-size="10" fill="#0f172a" text-anchor="middle">4</text><text x="0" y="4" font-size="10" fill="#0f172a" text-anchor="middle">2</text></g>
+              <rect x="172" y="206" width="406" height="14" rx="4" fill="#f8fafc" stroke="#e5e7eb"/><text x="184" y="216" font-size="7" fill="#64748b">Reset</text><text x="500" y="216" font-size="7" fill="#64748b">Download SVG</text>
+            </svg>
+            <div class="fig-cap">VennPal 缩略示意：左侧填写集合与样式，右侧实时预览并导出 SVG</div>
+          </div>
+          <div class="mock-fig">
+            <svg viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(10,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">app_vennpal/index.html</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Sets</text>
+                <text x="18" y="50" font-size="6.5" fill="#64748b">Show as</text><rect x="80" y="42" width="40" height="12" rx="3" fill="#e0e7ff"/><text x="86" y="51" font-size="6.5" fill="#6366f1">Counts</text><rect x="124" y="42" width="46" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="130" y="51" font-size="6.5" fill="#64748b">Elements</text>
+                <text x="18" y="72" font-size="6.5" fill="#64748b">Number of sets</text><rect x="118" y="64" width="52" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1"/><text x="124" y="73" font-size="6.5" fill="#0f172a">3</text>
+                <rect x="10" y="86" width="160" height="36" rx="4" fill="#ffffff" stroke="#e5e7eb"/><text x="18" y="100" font-size="6.5" fill="#6366f1">● Set A</text><text x="18" y="114" font-size="6" fill="#64748b">A, B, shared</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">1</text><text x="26" y="154" font-size="9" fill="#475569">选模式与集合数</text>
+              </g>
+              <g transform="translate(210,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">填元素与样式</text>
+                <text x="10" y="34" font-size="7.5" font-weight="600" fill="#0f172a">Set A · 3 items</text>
+                <rect x="10" y="40" width="160" height="36" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="18" y="54" font-size="6.5" fill="#0f172a">BRCA1</text><text x="18" y="66" font-size="6.5" fill="#0f172a">TP53</text><text x="70" y="54" font-size="6.5" fill="#0f172a">MYC</text>
+                <text x="10" y="92" font-size="7.5" font-weight="600" fill="#0f172a">Outline shape</text>
+                <text x="18" y="108" font-size="6.5" fill="#64748b">Ellipticity 1.35 · Roundness 2.0</text>
+                <text x="10" y="128" font-size="6.5" fill="#64748b">Display: labels · halo · font 13</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">2</text><text x="26" y="154" font-size="9" fill="#475569">填元素 · 调样式</text>
+              </g>
+              <g transform="translate(410,0)">
+                <rect width="180" height="132" rx="6" fill="#ffffff" stroke="#e5e7eb"/><rect width="180" height="16" rx="6" fill="#f8fafc"/><rect y="10" width="180" height="6" fill="#f8fafc"/><path d="M0 16H180" stroke="#e5e7eb"/>
+                <text x="8" y="11" font-size="6" fill="#94a3b8">预览与导出</text>
+                <g transform="translate(90,72)"><circle cx="-26" cy="0" r="34" fill="#6366f1" fill-opacity="0.28" stroke="#6366f1"/><circle cx="26" cy="0" r="34" fill="#e0621f" fill-opacity="0.28" stroke="#e0621f"/><text x="-20" y="4" font-size="7" fill="#0f172a" text-anchor="middle">3</text><text x="20" y="4" font-size="7" fill="#0f172a" text-anchor="middle">4</text><text x="0" y="4" font-size="7" fill="#0f172a" text-anchor="middle">2</text></g>
+                <text x="10" y="116" font-size="6.5" fill="#64748b">Summary · Overlap counts（只读）</text>
+                <rect x="10" y="120" width="160" height="10" rx="3" fill="#f8fafc" stroke="#e5e7eb"/><text x="14" y="128" font-size="6" fill="#475569">Reset　　　　　Download SVG</text>
+                <circle cx="12" cy="151" r="8" fill="#eff6ff" stroke="#bfdbfe"/><text x="12" y="154" font-size="8" fill="#2563eb" text-anchor="middle" font-weight="700">3</text><text x="26" y="154" font-size="9" fill="#475569">看交集并导出</text>
+              </g>
+            </svg>
+            <div class="fig-cap">VennPal 分步引导：选模式与集合 → 填元素调样式 → 看交集并导出 SVG</div>
+          </div>
+          <h4>怎么用</h4>
+          <ol>
+            <li><b>第 1 步 · 选显示模式。</b>在 <b>Sets → Show as</b> 选择 <code>Counts</code> 或 <code>Elements</code>。前者在区域里显示数字，后者显示元素名；切换不会丢集合内容。</li>
+            <li><b>第 2 步 · 定集合数。</b><code>Number of sets</code> 在 Counts 模式是 2–6，Elements 模式是 2–3，因为每个区域都要给标签留空间。</li>
+            <li><b>第 3 步 · 改集合名。</b>每张集合卡片顶部的输入框就是名字，留空时回退为 <code>Set A / Set B / …</code>；颜色点由工具自动分配。</li>
+            <li><b>第 4 步 · 填元素。</b>在每张集合卡片的文本框里每行一个，也支持逗号、分号、Tab、R 风格 <code>c("A","B")</code>；引号内的逗号不会被拆开，空格不是分隔符，所以 <code>Homo sapiens</code> 是一个元素。</li>
+            <li><b>第 5 步 · 看共享元素。</b>同一个名字写在多个集合里，就自动进入交集；同一集合内重复名字只算一次。输入框失焦后会规范成每行一个。</li>
+            <li><b>第 6 步 · 看 Summary。</b>统计卡显示 <b>Sets / Elements / Regions</b>；<b>Overlap counts</b> 列出两两交集和全体交集，数字由元素自动计算，是只读结果。</li>
+            <li><b>第 7 步 · 调形状与显示。</b>Counts 模式用 <b>Ellipticity</b> 与 <b>Roundness</b>；Elements 模式改用 <b>Padding</b> 与 <b>Label gap</b>。<b>Display</b> 控制集合名、白衬、斜体、填充透明度和字号。</li>
+            <li><b>第 8 步 · 导出或重置。</b>点底栏【Download SVG】保存矢量图；【Reset】会清空所有集合和样式设置，恢复到默认状态。</li>
+          </ol>
+        </section>
+      </section>
+
+      <section id="workflows">
+        <h2><span class="num">7</span>推荐工作流</h2>
+        <p>把结果文件串起来，就是把“首页流程图”变成实际操作：</p>
+        <div class="steps">
+          <div class="step"><span class="step-num">GOI heatmap</span><h4>表达热图</h4><p>TidyPal → QuantPal → EnsemblPal → FilterPal → HeatPal</p></div>
+          <div class="step"><span class="step-num">DEG screening</span><h4>差异筛选</h4><p>TidyPal → QuantPal → EnsemblPal → FilterPal → DEGPal</p></div>
+          <div class="step"><span class="step-num">DEG clustering</span><h4>结果聚类</h4><p>把 DEGPal 的 DEG matrix 交给 ClusterPal</p></div>
+        </div>
+        <div class="note tip">
+          <b>衔接方式：</b>每一步用底栏导出 CSV / TXT，再在下一步的 <b>Data source</b> 载入。工具之间不共享内存状态，文件就是接口。
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2><span class="num">8</span>常见问题</h2>
+        <h3>Q：上传的文件安全吗？</h3>
+        <p>安全。所有处理都在浏览器内进行，文件不会上传到服务器，刷新或关闭页面后数据清除。</p>
+        <h3>Q：为什么载入数据后没有看到 Tab？</h3>
+        <p>当前工具页没有可见的 Tab 条。内部步骤会在载入数据后自动推进，也可用底栏 <b>Apply</b> / <b>Restore</b> 前进或回退。</p>
+        <h3>Q：PNG 的 DPI 在哪里改？</h3>
+        <p>在右上角设置按钮的 <b>Preferences → PNG resolution (DPI)</b>；默认 600，范围 72–600。HeatPal 和 ClusterPal 卡片里不再单独放 DPI 输入。</p>
+        <h3>Q：为什么 EnsemblPal 读取不到映射表？</h3>
+        <p>映射表是本地 <code>maps/*.tsv</code>。请通过 <code>http://localhost</code> 启动页面，而不是直接双击 <code>file://</code> 打开。</p>
+        <h3>Q：VennPal 的交集数字可以手填吗？</h3>
+        <p>不可以。当前版本从元素列表自动计算交集并只读展示；Counts 模式的集合总数也来自元素清单。</p>
+        <h3>Q：ClusterPal 导出的矩阵为什么没有 log / Z-score？</h3>
+        <p>图上使用 log 与行 Z-score 便于显示，但 <b>Clustered matrix CSV</b> 保持原始数值，方便后续复用。</p>
+      </section>
+
+      <section id="standalone">
+        <h2><span class="appendix-tag">附</span>附录 A · 工具索引</h2>
+        <p>每个工具都是自己的文件夹和页面，没有模板生成，也没有跨工具专属脚本依赖。下表给出相对站点根目录的入口和主要产物。</p>
+        <div class="feature-grid">
+          <div class="feature"><h4>TidyPal</h4><p><code>app_tidypal/index.html</code><br>整理后的矩阵 · CSV</p></div>
+          <div class="feature"><h4>QuantPal</h4><p><code>app_quantpal/index.html</code><br>转换后的表达矩阵 · CSV</p></div>
+          <div class="feature"><h4>DEGPal</h4><p><code>app_degpal/index.html</code><br>DEG 名单 · TXT / 子矩阵 · CSV</p></div>
+          <div class="feature"><h4>EnsemblPal</h4><p><code>app_ensemblpal/index.html</code><br>带 Symbol 的矩阵 · CSV</p></div>
+          <div class="feature"><h4>FilterPal</h4><p><code>app_filterpal/index.html</code><br>筛选后的矩阵 · CSV</p></div>
+          <div class="feature"><h4>HeatPal</h4><p><code>app_heatpal/index.html</code><br>热图 · PNG / 绘图矩阵 · CSV</p></div>
+          <div class="feature"><h4>ClusterPal</h4><p><code>app_clusterpal/index.html</code><br>聚类热图 · PNG / 矩阵与成员 · CSV</p></div>
+          <div class="feature"><h4>VennPal</h4><p><code>app_vennpal/index.html</code><br>韦恩图 · SVG</p></div>
+        </div>
+        <div class="note info">
+          <b>提示：</b>所有页面都从 <a href="index.html">index.html</a> 的工具卡片进入；帮助链接 <b>?</b> 指向当前这份文档。
+        </div>
+      </section>
+
+      <section style="padding:40px 0 20px;text-align:center;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);margin-top:40px">
+        <p>CountPal · © 2026 WEI Shengnan · <a href="index.html">返回主页面</a></p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+// ===== Search + TOC scroll-spy =====
+(function(){
+  const searchInput = document.getElementById('searchInput');
+  const toc = document.getElementById('toc');
+  const tocLinks = toc.querySelectorAll('a[href^="#"]');
+  const tocEmpty = document.getElementById('tocEmpty');
+  const content = document.getElementById('content');
+
+  // Build searchable index from sections
+  const sections = Array.from(content.querySelectorAll('section'));
+
+  // Ctrl/Cmd + K to focus search
+  window.addEventListener('keydown', e=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
+      e.preventDefault(); searchInput.focus();
+    }
+    if(e.key==='Escape' && document.activeElement===searchInput){
+      searchInput.value=''; doSearch(); searchInput.blur();
+    }
+  });
+
+  function clearMarks(){
+    sections.forEach(sec=>{
+      // 恢复中文原文 → 重新翻译到当前语言
+      if (sec.hasAttribute('data-zh-orig')) sec.innerHTML = sec.getAttribute('data-zh-orig');
+      if (window.CP_HELP_I18N && typeof window.CP_HELP_I18N.apply === 'function') {
+        window.CP_HELP_I18N.apply(sec);
+      }
+    });
+  }
+  // saveOrig 由 countpal-help-i18n.js 在 init() 时完成（先存中文原版再翻译）
+
+  function escapeReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'})[c]);
+  }
+
+
+  // 用 TreeWalker 高亮：保留子 markup（如 <span class="num">1</span>）
+  function highlightTextNodes(root, term){
+    if (!term || !document.createTreeWalker) return;
+    const re = new RegExp(escapeReg(term), 'gi');
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => {
+        const p = n.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const tag = p.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'SVG' || tag === 'CODE' || tag === 'PRE') return NodeFilter.FILTER_REJECT;
+        if (p.classList && p.classList.contains('i18n-skip')) return NodeFilter.FILTER_REJECT;
+        if (p.tagName === 'MARK') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(node => {
+      const v = node.nodeValue;
+      if (!v) return;
+      re.lastIndex = 0;
+      if (!re.test(v)) return;
+      re.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      let m;
+      while ((m = re.exec(v)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(v.slice(last, m.index)));
+        const mark = document.createElement('mark');
+        mark.textContent = m[0];
+        frag.appendChild(mark);
+        last = m.index + m[0].length;
+      }
+      if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function restoreSection(sec){
+    if (sec.hasAttribute('data-zh-orig')) sec.innerHTML = sec.getAttribute('data-zh-orig');
+    if (window.CP_HELP_I18N && typeof window.CP_HELP_I18N.apply === 'function') {
+      window.CP_HELP_I18N.apply(sec);
+    }
+  }
+  function restoreTocLink(a){
+    const li = a.parentElement;
+    if (!li || !li.hasAttribute('data-zh-orig-text')) return;
+    a.textContent = li.getAttribute('data-zh-orig-text');
+    // t() 现在按当前语言翻译：中文模式返回原文（无需处理），英文模式才替换
+    if (window.CP_HELP_I18N) {
+      const t = window.CP_HELP_I18N.t(a.textContent);
+      if (t !== a.textContent) a.textContent = t;
+    }
+  }
+
+  function highlight(sec, term){
+    restoreSection(sec);
+    if(!term){ sec.removeAttribute('data-hide'); return; }
+    // 匹配当前可见文本（即当前语言）
+    const txt = sec.textContent.toLowerCase();
+    if(!txt.includes(term.toLowerCase())){
+      sec.setAttribute('data-hide','1');
+    } else {
+      sec.removeAttribute('data-hide');
+      highlightTextNodes(sec, term);
+    }
+  }
+
+  function doSearch(){
+    const term = searchInput.value.trim();
+    sections.forEach(sec=>highlight(sec, term));
+    // Filter TOC
+    let anyVisible = false;
+    tocLinks.forEach(a=>{
+      const target = document.getElementById(a.getAttribute('href').slice(1));
+      if(!target) return;
+      const li = a.parentElement;
+      restoreTocLink(a);
+      if(!term){ li.style.display=''; anyVisible=true; return; }
+      const visible = a.textContent.toLowerCase();
+      if(!visible.includes(term.toLowerCase())){
+        li.style.display='none';
+        return;
+      }
+      li.style.display='';
+      anyVisible = true;
+      // toc link 是纯文本节点，用 innerHTML 包裹即可
+      const re = new RegExp(escapeReg(term), 'gi');
+      a.innerHTML = escapeHtml(a.textContent).replace(re, m => `<mark>${m}</mark>`);
+    });
+    tocEmpty.style.display = anyVisible ? 'none' : 'block';
+  }
+  searchInput.addEventListener('input', doSearch);
+
+  // i18n 语言切换后：所有 section / toc 重置并重翻译；如有关键词则重做高亮
+  document.addEventListener('cp:help:langchange', function(){
+    // 重置搜索结果集（清除可能存在的旧 mark）
+    sections.forEach(sec => {
+      if (sec.hasAttribute('data-zh-orig')) sec.innerHTML = sec.getAttribute('data-zh-orig');
+    });
+    if (window.CP_HELP_I18N && typeof window.CP_HELP_I18N.apply === 'function') {
+      window.CP_HELP_I18N.apply();
+    }
+    // 还原 toc 链接文本并翻译
+    tocLinks.forEach(restoreTocLink);
+    // 重做当前关键词高亮
+    if (searchInput.value.trim()) doSearch();
+  });
+
+  // Scroll-spy
+  const tocMap = new Map();
+  tocLinks.forEach(a=>{
+    const id = a.getAttribute('href').slice(1);
+    if(document.getElementById(id)) tocMap.set(id, a);
+  });
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        tocLinks.forEach(l=>l.classList.remove('active'));
+        const link = tocMap.get(en.target.id);
+        if(link) link.classList.add('active');
+      }
+    });
+  },{rootMargin:'-80px 0px -70% 0px',threshold:0});
+  sections.forEach(s=>obs.observe(s));
+
+  // Smooth scroll for TOC links
+  tocLinks.forEach(a=>{
+    a.addEventListener('click', e=>{
+      const id = a.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if(target){
+        e.preventDefault();
+        target.scrollIntoView({behavior:'smooth',block:'start'});
+        history.replaceState(null,'','#'+id);
+      }
+    });
+  });
+})();
+</script>
+<!-- help 页独立 i18n（与主 app 完全隔离：不加载 countpal-i18n.js / countpal-settings.js，
+     避免主应用字典与 help 字典互相污染 —— 两套字典的 key 体系不同） -->
+<script src="js/help/help-i18n.js?v=20261112-3"></script>
+<script>
+/* ===== 版本号自动从 index.html 的 <meta> 提取 =====
+ * 避免硬编码导致发布后忘记同步；file:// 也能跑（用 XHR 同步请求）。
+ * 文案走 help 页自己的 i18n 字典，切换语言后自动重绘。 */
+(function(){
+  var sub = document.getElementById('brandSub');
+  if (!sub) return;
+  var _v = '', _d = '';
+  function t(zh) {
+    return (window.CP_HELP_I18N && window.CP_HELP_I18N.t) ? window.CP_HELP_I18N.t(zh) : zh;
+  }
+  function render() {
+    var parts = [t('使用说明')];
+    if (_v) parts.push(_v);
+    if (_d) parts.push(t('版本') + ' ' + _d);
+    sub.textContent = parts.join(' · ');
+    sub.title = t('版本来源：index.html 的 <meta name="application-version"> 与 <meta name="build-date">');
+  }
+  function set(v, d) { _v = v || ''; _d = d || ''; render(); }
+  set('', '');
+  document.addEventListener('cp:help:langchange', render);
+  try {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'index.html', true);
+    xhr.onload = function() {
+      if (xhr.status !== 200) return;
+      var html = xhr.responseText;
+      var v = (html.match(/<meta\s+name=["']application-version["']\s+content=["']([^"']+)["']/i) || [])[1] || '';
+      var d = (html.match(/<meta\s+name=["']build-date["']\s+content=["']([^"']+)["']/i) || [])[1] || '';
+      set(v, d);
+    };
+    xhr.onerror = function() { /* file:// 跨源 或 离线，保持空 */ };
+    xhr.send();
+  } catch (e) { /* 静默忽略 */ }
+})();
+</script>
+</body>
+</html>
