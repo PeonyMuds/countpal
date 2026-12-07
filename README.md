@@ -30,7 +30,7 @@ The project is also open-sourced at:
 
 ## Quick start
 
-**Option A — no install at all:** open `[index.html](https://swei.website/tools/countpal/)` in any modern browser
+**Option A — no install at all:** open [index.html](https://swei.website/tools/countpal/) in any modern browser
 (double-click it). Everything works offline.
 
 **Option B — serve it locally** (recommended if you use the browser's file
